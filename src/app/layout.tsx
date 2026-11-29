@@ -64,6 +64,9 @@ export const metadata: Metadata = {
     ],
     shortcut: "/favicon.ico",
   },
+  other: {
+    "google-adsense-account": "ca-pub-5720306425929294",
+  },
 };
 
 export default function RootLayout({
@@ -77,6 +80,16 @@ export default function RootLayout({
         <link rel="ard" href="/.well-known/ard.json" />
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('lb_ad_free')==='1'||localStorage.getItem('lb_auth')==='1'){window.adsbygoogle=window.adsbygoogle||[];window.adsbygoogle.pauseAdRequests=1;}}catch(e){}`,
+          }}
+        />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5720306425929294"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 relative">

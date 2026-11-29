@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 
 declare global {
@@ -22,21 +22,24 @@ export function AdBanner({
   dataFullWidthResponsive = true,
   className = '',
 }: AdBannerProps) {
-  const { userData } = useAuth();
+  const { userData, loading } = useAuth();
+  const hasPushedRef = useRef(false);
 
   useEffect(() => {
-    if (userData?.adFree) return;
+    if (loading || userData?.adFree || hasPushedRef.current) return;
     try {
       if (typeof window !== 'undefined') {
+        hasPushedRef.current = true;
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.push({});
       }
     } catch (err) {
+      hasPushedRef.current = false;
       console.error('AdSense ad push error:', err);
     }
-  }, [userData?.adFree]);
+  }, [loading, userData?.adFree]);
 
-  if (userData?.adFree) {
+  if (loading || userData?.adFree) {
     return null;
   }
 

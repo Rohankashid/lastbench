@@ -71,9 +71,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const snap = await getDoc(doc(db, 'users', uid));
       if (snap.exists()) {
-        setUserData(snap.data() as UserProfile);
+        const profile = snap.data() as UserProfile;
+        setUserData(profile);
+        try {
+          if (profile.adFree) {
+            localStorage.setItem('lb_ad_free', '1');
+          } else {
+            localStorage.removeItem('lb_ad_free');
+          }
+        } catch {}
       } else {
         setUserData(null);
+        try { localStorage.removeItem('lb_ad_free'); } catch {}
       }
     } catch (err) {
       console.error('Error fetching user profile:', err);
@@ -94,7 +103,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         await fetchProfile(currentUser.uid);
       } else {
         document.cookie = 'lb_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
-        try { localStorage.removeItem('lb_auth'); } catch {}
+        try {
+          localStorage.removeItem('lb_auth');
+          localStorage.removeItem('lb_ad_free');
+        } catch {}
         trackResetUser();
         setUserData(null);
       }
@@ -136,7 +148,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     try {
       document.cookie = 'lb_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
-      try { localStorage.removeItem('lb_auth'); } catch {}
+      try {
+        localStorage.removeItem('lb_auth');
+        localStorage.removeItem('lb_ad_free');
+      } catch {}
       trackResetUser();
       await firebaseSignOut(auth);
       setUserData(null);
