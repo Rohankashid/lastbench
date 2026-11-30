@@ -39,52 +39,8 @@ export async function generateMetadata(
     };
   }
 
-  try {
-    const { data } = await supabase
-      .from('materials')
-      .select('id, title, name, subject, university, year, exam_year, branch, semester')
-      .eq('id', v)
-      .single();
-
-    if (data) {
-      const title = data.title || data.name || 'PYQ Paper';
-      const university = data.university || '';
-      const subject = data.subject || '';
-      const year = data.exam_year || data.year || '';
-      
-      const fullTitle = `${title} ${year ? '(' + year + ')' : ''} | LastBench`;
-      const description = `Download ${title} ${university ? 'for ' + university : ''} completely free on LastBench. Features 100% option-complete model solutions and examiner marking schemes.`;
-      const docCanonical = `/pyqs?v=${encodeURIComponent(v)}`;
-
-      return {
-        title: fullTitle,
-        description: description,
-        alternates: {
-          canonical: docCanonical,
-        },
-        openGraph: {
-          title: fullTitle,
-          description: description,
-          url: `https://www.lastbench.online${docCanonical}`,
-          type: 'article',
-        },
-        twitter: {
-          card: 'summary_large_image',
-          title: fullTitle,
-          description: description,
-        },
-      };
-    }
-  } catch (e) {
-    console.error("Failed to generate metadata for PYQ", e);
-  }
-
-  return {
-    title: 'PYQ Paper - LastBench',
-    alternates: {
-      canonical: `/pyqs?v=${encodeURIComponent(v)}`,
-    },
-  };
+  const canonical = '/materials/' + encodeURIComponent(v);
+  return { alternates: { canonical }, openGraph: { url: canonical } };
 }
 
 export default async function Page(props: Props) {
@@ -160,66 +116,8 @@ export default async function Page(props: Props) {
     console.error('Failed to pre-fetch PYQs on server:', err);
   }
 
-  // Generate structured JSON-LD for Search Engines
-  const jsonLd = targetedDoc ? {
-    '@context': 'https://schema.org',
-    '@type': 'LearningResource',
-    name: targetedDoc.title || targetedDoc.name,
-    description: `Official solved university question paper and marking scheme for ${targetedDoc.subject || targetedDoc.title} at ${targetedDoc.university || 'SPPU'}.`,
-    educationalLevel: targetedDoc.examYear || targetedDoc.year || 'Higher Education / Engineering Exam',
-    about: targetedDoc.subject,
-    educationalUse: 'University Question Paper Solution and Model Answers',
-    inLanguage: 'en',
-    provider: {
-      '@type': 'Organization',
-      name: 'LastBench',
-      url: 'https://www.lastbench.online',
-    },
-    encodingFormat: 'application/pdf',
-    url: `https://www.lastbench.online/pyqs?v=${targetedDoc.id}`,
-    datePublished: targetedDoc.uploadedAt || undefined,
-  } : null;
-
   return (
     <>
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
-      {/* Crawlable server-rendered semantic fallback for search bots */}
-      {targetedDoc ? (
-        <article className="sr-only" aria-label="Solved Question Paper Details">
-          <h1>{targetedDoc.title || targetedDoc.name}</h1>
-          <p>
-            Subject: {targetedDoc.subject} | University: {targetedDoc.university} | Branch: {targetedDoc.branch} | Semester: {targetedDoc.semester} | Exam Year: {targetedDoc.examYear || targetedDoc.year}
-          </p>
-          <a href={targetedDoc.downloadUrl || targetedDoc.fileUrl} download>
-            Download Solved PDF: {targetedDoc.title || targetedDoc.name}
-          </a>
-        </article>
-      ) : (
-        initialPYQs.length > 0 && (
-          <nav className="sr-only" aria-label="Latest Solved Question Papers">
-            <h2>Latest Solved Engineering Question Papers (PYQs)</h2>
-            <ul>
-              {initialPYQs.map((item) => (
-                <li key={item.id}>
-                  <a href={`/pyqs?v=${item.id}`}>
-                    {item.title || item.name} ({item.subject} - {item.university})
-                  </a>
-                  {(item.downloadUrl || item.fileUrl) && (
-                    <a href={item.downloadUrl || item.fileUrl} download>
-                      Download PDF: {item.title || item.name}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      )}
       <PYQsClient initialPYQs={initialPYQs} />
     </>
   );

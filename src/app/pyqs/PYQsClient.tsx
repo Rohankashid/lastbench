@@ -158,7 +158,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
 
   const shareOnWhatsApp = (item: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.lastbench.online';
-    const pyqUrl = `${origin}/pyqs?v=${item.id}`;
+    const pyqUrl = `${origin}/materials/${item.id}`;
     const text = `📚 Check out ${item.title || item.name} on LastBench - solved university question paper with step-by-step answers!\n${pyqUrl}`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
@@ -561,7 +561,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
                   <div className="flex justify-between items-start mb-4">
                     <h3 className="text-sm sm:text-base font-semibold text-zinc-900 leading-tight line-clamp-2 pr-4">
                       <Link 
-                        href={`/pyqs?v=${pyq.id}`}
+                        href={`/materials/${pyq.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           handleOpenPreview(pyq);
@@ -589,7 +589,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
                   <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-4">
                     <div className="flex items-center gap-4">
                       <Link 
-                        href={`/pyqs?v=${pyq.id}`}
+                        href={`/materials/${pyq.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           handleOpenPreview(pyq);

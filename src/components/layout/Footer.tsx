@@ -31,6 +31,7 @@ const Footer = () => {
               Repository
             </h4>
             <nav className="flex flex-col space-y-2 text-xs">
+              <Link href="/materials" className="hover:underline">Document archive</Link>
               <Link href="/notes" className="text-zinc-500 hover:text-zinc-950 transition-colors">
                 Study Notes
               </Link>

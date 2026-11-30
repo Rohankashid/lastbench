@@ -142,7 +142,7 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
 
   const shareOnWhatsApp = (item: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.lastbench.online';
-    const noteUrl = `${origin}/notes?v=${item.id}`;
+    const noteUrl = `${origin}/materials/${item.id}`;
     const text = `📚 Check out ${item.title || item.name} on LastBench - free preview, no login needed!\n${noteUrl}`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
@@ -543,7 +543,7 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
                   <div className="flex justify-between items-start mb-4">
                     <h3 className="text-sm sm:text-base font-semibold text-zinc-900 leading-tight line-clamp-2 pr-4">
                       <Link 
-                        href={`/notes?v=${note.id}`}
+                        href={`/materials/${note.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           handleOpenPreview(note);
@@ -566,7 +566,7 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
                   <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-4">
                     <div className="flex items-center gap-4">
                       <Link 
-                        href={`/notes?v=${note.id}`}
+                        href={`/materials/${note.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           handleOpenPreview(note);

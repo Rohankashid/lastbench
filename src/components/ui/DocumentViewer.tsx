@@ -122,7 +122,7 @@ export function DocumentViewer({
     ? `https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true` 
     : proxyUrl;
 
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}?v=${materialId}` : '';
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/materials/${materialId}` : '';
   const waMessage = `📚 Check out this ${metadata?.subject || title} notes/PYQ - free preview, no login needed! ${shareUrl}`;
 
   return (
