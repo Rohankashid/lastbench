@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { motion } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { useBookmarks } from '@/context/BookmarkContext';
 import { 
@@ -181,23 +180,23 @@ export default function ProfilePage() {
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] pb-16">
-      <BackgroundGrid variant="grid" />
+
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         {/* Navigation Breadcrumb & Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[#354bc0]">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1 hover:text-zinc-950 transition-colors"
+                className="inline-flex items-center gap-1 hover:underline transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Dashboard
               </Link>
-              <span>/</span>
-              <span className="text-zinc-900 font-medium">Profile & Settings</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
+              <span aria-hidden="true" className="text-indigo-300">/</span>
+              <span aria-current="page" className="font-medium text-[#202d62]">Profile & Settings</span>
+            </nav>
+            <h1 className="archive-heading">
               Student Profile & Curriculum
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl leading-relaxed">
@@ -537,21 +536,13 @@ export default function ProfilePage() {
                         <label className="block text-xs font-semibold text-zinc-700">
                           Current Academic Year <span className="text-rose-500">*</span>
                         </label>
-                        <select
+                        <SearchableSelect
                           value={profileData.studyingYear}
-                          onChange={(e) =>
-                            setProfileData((prev) => ({ ...prev, studyingYear: e.target.value }))
-                          }
+                          onChange={value => setProfileData(prev => ({ ...prev, studyingYear: value }))}
+                          options={ACADEMIC_YEARS}
+                          placeholder="Select studying year"
                           required
-                          className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-lg text-xs text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-950 focus:border-zinc-950 transition-colors shadow-2xs font-sans cursor-pointer"
-                        >
-                          <option value="">Select studying year</option>
-                          {ACADEMIC_YEARS.map((yr) => (
-                            <option key={yr.value} value={yr.value}>
-                              {yr.label}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </div>
                     </div>
 

@@ -1,11 +1,10 @@
 import React from 'react';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { Mail, Flag, Shield, AlertCircle } from 'lucide-react';
 
 export default function TakedownPage() {
   return (
-    <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8 bg-zinc-50/50">
-      <BackgroundGrid variant="both" />
+    <div className="relative min-h-screen">
+
       <div className="max-w-3xl mx-auto space-y-8 relative z-10">
         
         {/* Header Section */}
@@ -14,7 +13,7 @@ export default function TakedownPage() {
             <Shield className="w-4 h-4" />
             <span>COPYRIGHT & REPORTING</span>
           </div>
-          <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight">
+          <h1 className="archive-heading">
             Takedown & Copyright Policy
           </h1>
           <p className="text-sm text-zinc-500 mt-2 leading-relaxed">

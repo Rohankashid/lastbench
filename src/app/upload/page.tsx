@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { FullPageSpinner, Spinner } from '@/components/ui/Spinner';
 import Script from 'next/script';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
@@ -700,8 +699,8 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-      <BackgroundGrid variant="grid" />
+    <div className="relative min-h-screen">
+
       <div className="max-w-3xl mx-auto space-y-6">
 
         {/* Page Header */}
@@ -712,7 +711,7 @@ export default function UploadPage() {
               PEER ACADEMIC EXCHANGE
             </span>
           </div>
-          <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight">
+          <h1 className="archive-heading">
             Contribute Study Resources
           </h1>
           <p className="text-xs text-zinc-500 mt-1 max-w-xl">

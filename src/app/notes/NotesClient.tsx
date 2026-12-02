@@ -12,7 +12,6 @@ import { Spinner }
 from '@/components/ui/Spinner';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { motion } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { useToast } from '@/components/ui/Toast';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { SignInModal } from '@/components/ui/SignInModal';
@@ -30,7 +29,6 @@ import { toSearchQuery } from '@/lib/search';
 import { 
   BookOpen, 
   Search, 
-  GraduationCap, 
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -324,10 +322,6 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
 
 
 
-  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFilters(prev => ({ ...prev, [name]: value }));
-  };
 
   const handleResetFilters = () => {
     setFilters({
@@ -342,18 +336,17 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
 
 
   return (
-    <div className="relative min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-      <BackgroundGrid variant="grid" />
-      <div className="max-w-[1600px] mx-auto space-y-8">
+    <div className="relative min-h-screen">
+      <div className="mx-auto space-y-4">
         
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+        <div className="collection-header">
           <div>
-            <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#202d62]">
               Study Notes
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              Open-access lecture digests, unit summaries, and student study aids across universities and branches.
+            <p className="text-sm text-zinc-600 mt-1">
+              Find lecture notes and unit summaries by university, branch or semester.
             </p>
           </div>
         </div>
@@ -362,50 +355,41 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-3 rounded-xl shadow-sm border border-zinc-200 relative z-20 space-y-3"
+          className="relative z-20 space-y-3 rounded-xl border border-[#d6d9e5] bg-[#f1f2fa] p-3"
         >
-          <div className="flex flex-col md:flex-row gap-3 items-center">
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-[1.25fr_1fr_1fr_1.4fr]">
             
             {/* Search Input */}
-            <div className="w-full md:w-64">
+            <div className="min-w-0">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                   <Search className="h-4 w-4" />
                 </div>
                 <input
                   type="text"
-                  placeholder="Search notes, subjects..."
+                  placeholder="Search notes" aria-label="Search notes by subject or title"
                   value={filters.search}
                   onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                  className="block w-full pl-9 pr-3 py-2.5 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 bg-white text-zinc-900 font-medium placeholder:text-zinc-400"
+                  className="block w-full min-h-11 pl-9 pr-3 py-2.5 text-base sm:text-sm border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 bg-white text-zinc-900 font-medium placeholder:text-zinc-400"
                 />
               </div>
             </div>
 
-            <div className="w-full md:w-40">
-              <label htmlFor="semester" className="sr-only">Semester</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <GraduationCap className="h-4 w-4 text-zinc-400" />
-                </div>
-                <select
-                  id="semester"
-                  name="semester"
-                  value={filters.semester}
-                  onChange={handleFilterChange}
-                  className="block w-full pl-9 pr-8 py-2.5 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 bg-white text-zinc-800 font-medium"
-                >
-                  <option value="">All Semesters</option>
-                  {SEMESTERS.map(sem => (
-                    <option key={sem.value} value={sem.value}>{sem.label}</option>
-                  ))}
-                </select>
-              </div>
+            <div className="min-w-0">
+              <SearchableSelect
+                id="semester"
+                value={filters.semester}
+                onChange={(semester) => setFilters(prev => ({ ...prev, semester }))}
+                options={SEMESTERS}
+                placeholder="All Semesters"
+                allOptionLabel="All Semesters"
+                searchPlaceholder="Find semester"
+              />
             </div>
 
-            <div className="w-full md:w-60">
-              <label htmlFor="branch" className="sr-only">Branch</label>
+            <div className="min-w-0">
               <SearchableSelect
+                id="branch"
                 value={filters.branch}
                 onChange={(val) => setFilters(prev => ({ ...prev, branch: val }))}
                 groups={BRANCH_SELECT_GROUPS}
@@ -417,9 +401,9 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
               />
             </div>
 
-            <div className="w-full md:flex-1">
-              <label htmlFor="university" className="sr-only">University</label>
+            <div className="min-w-0">
               <SearchableSelect
+                id="university"
                 value={filters.university}
                 onChange={(val) => setFilters(prev => ({ ...prev, university: val }))}
                 groups={UNIVERSITY_SELECT_GROUPS}
@@ -532,16 +516,16 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
               variants={containerVariants}
               initial="hidden"
               animate="show"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
             >
               {filteredNotes.map((note) => (
                 <motion.div
                   variants={itemVariants}
                   key={note.id}
-                  className="bg-white border border-zinc-200 rounded-lg p-5 sm:p-6 flex flex-col hover:border-zinc-300 transition-colors shadow-sm"
+                  className="archive-result flex flex-col p-4 sm:p-5"
                 >
                   <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-sm sm:text-base font-semibold text-zinc-900 leading-tight line-clamp-2 pr-4">
+                    <h3 className="text-lg font-semibold tracking-tight text-[#20243c] leading-snug line-clamp-3 pr-3">
                       <Link 
                         href={`/materials/${note.id}`}
                         onClick={(e) => {
@@ -555,7 +539,7 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
                     </h3>
                   </div>
                   
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-[11px] text-zinc-500 uppercase tracking-wide font-medium mb-6">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-zinc-600 mb-5">
                     {note.subject && <span>{note.subject}</span>}
                     {note.subject && note.semester && <span className="text-zinc-300">•</span>}
                     {note.semester && <span>SEM {note.semester}</span>}
@@ -571,11 +555,11 @@ function NotesContent({ initialNotes = [] }: { initialNotes?: Note[] }) {
                           e.preventDefault();
                           handleOpenPreview(note);
                         }}
-                        className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 uppercase tracking-wider transition-colors cursor-pointer"
+                        className="text-xs font-semibold text-[#354bc0] hover:text-[#202d62] transition-colors cursor-pointer"
                       >
                         View
                       </Link>
-                      <button onClick={() => handleDownload(note)} className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 uppercase tracking-wider transition-colors cursor-pointer">
+                      <button onClick={() => handleDownload(note)} className="text-xs font-semibold text-[#354bc0] hover:text-[#202d62] transition-colors cursor-pointer">
                         Download
                       </button>
                     </div>

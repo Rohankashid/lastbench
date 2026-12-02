@@ -2,106 +2,56 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { FeaturedDocument, StudyResources } from './ArchiveHome';
 import Form from 'next/form';
 import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuthModal } from '@/context/AuthModalContext';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
-import { InfiniteMarquee } from '@/components/ui/InfiniteMarquee';
-import { CountUp } from '@/components/ui/CountUp';
-import { AnnotatedText } from '@/components/ui/AnnotatedText';
-import { InkStamp } from '@/components/ui/InkStamp';
 import { 
   ArrowRight, 
-  BookOpen, 
-  FileText, 
   UploadCloud, 
   Search, 
   TrendingUp, 
   ShieldCheck, 
   ChevronRight,
-  Gift,
   Sparkles,
   Zap,
-  Scissors,
-  Layers
 } from 'lucide-react';
 
-
-const UniversityLogo = ({ uni }: { uni: { name: string, src: string, invert?: boolean } }) => {
-  const [error, setError] = React.useState(false);
-  return (
-    <div 
-      className="flex-none w-24 h-24 sm:w-32 sm:h-32 flex items-center justify-center opacity-60 hover:opacity-100 transition-all duration-300 grayscale hover:grayscale-0 cursor-pointer hover:scale-105 mx-6 sm:mx-10"
-      title={uni.name}
-    >
-      {!error ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img 
-          src={uni.src}
-          alt={uni.name} 
-          width={96}
-          height={96}
-          loading="lazy"
-          decoding="async"
-          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-          className={uni.invert ? 'invert' : ''}
-          onError={() => setError(true)}
-        />
-      ) : (
-        <div className="w-16 h-16 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-400 font-bold text-xl">
-          {uni.name[0]}
-        </div>
-      )}
-    </div>
-  );
-};
 
 const FOUNDERS_LIMIT = 100;
 
 function FoundersClubBanner({ onSignUp }: { onSignUp: () => void }) {
-  const [claimedCount, setClaimedCount] = useState<number | null>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = localStorage.getItem('lb_founders_claimed');
-        if (cached !== null) {
-          const num = parseInt(cached, 10);
-          if (!isNaN(num)) return num;
-        }
-      } catch {}
-    }
-    return 72;
-  });
-  const [expanded, setExpanded] = useState(false);
+  const [claimedCount, setClaimedCount] = useState<number | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     let timer: NodeJS.Timeout | undefined;
 
+    try {
+      const cached = localStorage.getItem('lb_founders_claimed');
+      if (cached !== null && Number.isInteger(Number(cached))) {
+        setClaimedCount(Number(cached));
+      }
+    } catch {
+      // The live count also works when browser storage is unavailable.
+    }
+
     const fetchCount = async () => {
       try {
         const res = await fetch('/api/founders-count');
-        if (res.ok) {
-          const data = await res.json();
-          const count = Math.min(data.count ?? 0, FOUNDERS_LIMIT);
-          if (isMounted) {
-            setClaimedCount(count);
-          }
-          try {
-            localStorage.setItem('lb_founders_claimed', String(count));
-          } catch {}
-        } else {
-          if (isMounted) setClaimedCount(prev => (prev === null ? 72 : prev));
-        }
+        if (!res.ok) return;
+        const { count } = await res.json();
+        if (!isMounted || !Number.isInteger(count)) return;
+        const claimed = Math.max(0, Math.min(count, FOUNDERS_LIMIT));
+        setClaimedCount(claimed);
+        localStorage.setItem('lb_founders_claimed', String(claimed));
       } catch {
-        if (isMounted) setClaimedCount(prev => (prev === null ? 72 : prev));
+        // Keep the last known count when offline.
       }
     };
 
-    if (typeof window !== 'undefined') {
-      timer = setTimeout(fetchCount, 2000);
-    }
+    timer = setTimeout(fetchCount, 2000);
 
     return () => {
       isMounted = false;
@@ -115,55 +65,25 @@ function FoundersClubBanner({ onSignUp }: { onSignUp: () => void }) {
   if (isFull) return null;
 
   return (
-    <div className="mb-8">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100 border border-zinc-200 hover:border-zinc-300 transition-colors cursor-pointer"
-      >
-        <Gift className="w-3.5 h-3.5 text-zinc-600" />
-        <span className="text-sm text-zinc-700 font-medium">
-          Founders Club
-        </span>
-        <span
-          suppressHydrationWarning
-          className="text-xs text-zinc-400 font-mono inline-flex items-center min-w-[72px]"
-        >
-          {spotsLeft !== null ? (
-            <span>{spotsLeft} spots left</span>
-          ) : (
-            <span className="inline-block w-16 h-3 bg-zinc-200/80 rounded-full animate-pulse" />
-          )}
-        </span>
-        <ChevronRight className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${expanded ? 'rotate-90' : ''}`} />
-      </button>
-
-      {expanded && (
-        <div className="mt-4 text-left max-w-md mx-auto border border-zinc-200 rounded-xl bg-white p-5">
-          <p className="text-xs text-zinc-500 mb-3">Exclusive perks for the first 100 signups</p>
-          <div className="space-y-2 mb-4 text-sm text-zinc-600">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-              <span>Lifetime ad-free access</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Zap className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-              <span>Priority PYQ & question paper request within 24hrs</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-              <span>High-frequency sure-shot exam question banks</span>
-            </div>
-          </div>
-          <button
-            onClick={onSignUp}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            Claim your spot
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+    <section aria-labelledby="founders-heading" className="founders-band text-white">
+      <div className="mx-auto grid max-w-7xl items-center gap-4 px-5 py-5 sm:px-8 lg:grid-cols-[1fr_auto_auto] lg:gap-12 lg:py-6">
+        <div>
+          <h2 id="founders-heading" className="text-3xl font-semibold tracking-[-.045em] sm:text-4xl">Founders Club</h2>
+          <p className="mt-1 text-sm text-indigo-50">Membership for the first {FOUNDERS_LIMIT} students who sign up.</p>
         </div>
-      )}
-    </div>
+        <ul className="grid gap-2 text-sm">
+          <li className="flex items-center gap-3"><ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-indigo-200" />Lifetime ad-free access</li>
+          <li className="flex items-center gap-3"><Zap aria-hidden="true" className="size-4 shrink-0 text-indigo-200" />Priority paper requests within 24 hours</li>
+          <li className="flex items-center gap-3"><Sparkles aria-hidden="true" className="size-4 shrink-0 text-indigo-200" />Question banks covering frequently tested topics</li>
+        </ul>
+        <div className="flex flex-wrap items-center gap-3 lg:border-l lg:border-white/25 lg:pl-8 lg:flex-col">
+          <button type="button" onClick={onSignUp} className="inline-flex min-h-11 items-center justify-center gap-3 rounded-full bg-[#ffca55] px-5 text-sm font-semibold text-[#231f35] transition-colors hover:bg-white focus-visible:outline-white">
+            Claim your spot <ArrowRight aria-hidden="true" className="size-4" />
+          </button>
+          {spotsLeft !== null && <span className="text-sm text-indigo-100">{spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left</span>}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -176,7 +96,6 @@ const DEFAULT_TRENDING: { label: string; query: string }[] = [
 ];
 
 export function GuestLanding() {
-  const router = useRouter();
   const { openAuthModal } = useAuthModal();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeBranchTab, setActiveBranchTab] = useState<'comp' | 'it' | 'aids' | 'entc' | 'mech' | 'fe'>('comp');
@@ -199,12 +118,6 @@ export function GuestLanding() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-    router.push(`/notes?search=${encodeURIComponent(searchQuery.trim())}`);
-  };
 
   const [trendingTopics, setTrendingTopics] = useState<{ label: string; query: string }[]>(DEFAULT_TRENDING);
 
@@ -335,30 +248,22 @@ export function GuestLanding() {
   const activeBranch = branchData[activeBranchTab];
 
   return (
-    <div className="relative min-h-screen bg-white">
-      <BackgroundGrid variant="dots" className="opacity-40" />
-
-      {/* Hero Section */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20">
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="transition-opacity duration-300">
-            <FoundersClubBanner onSignUp={() => openAuthModal('signup')} />
-            
-            <h1 className="text-4xl sm:text-6xl font-bold text-zinc-900 tracking-tight mb-6 leading-[1.15]">
-              The open archive for <br className="hidden sm:block" />
-              <AnnotatedText variant="highlight" color="#FFB02E">
-                engineering students.
-              </AnnotatedText>
+    <div className="library-home min-h-screen bg-[#faf9f6] text-zinc-950">
+      <FoundersClubBanner onSignUp={() => openAuthModal('signup')} />
+      <section className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1.18fr_1fr] lg:gap-12 lg:py-14">
+        <div className="min-w-0">
+            <h1 className="text-[clamp(2.7rem,5.1vw,4.7rem)] font-medium leading-[1.02] tracking-[-0.065em]">
+              The open archive for{' '}<br className="hidden sm:block" />
+              <span className="archive-serif text-[#354bc0]">engineering students.</span>
             </h1>
-            
-            <p className="text-lg sm:text-xl text-zinc-600 mb-10 leading-relaxed max-w-2xl mx-auto">
-              Access comprehensive lecture notes, verified past year question papers, and syllabus guides across top universities. Free and accessible anywhere.
+            <p className="my-5 max-w-lg text-base leading-relaxed text-zinc-600 sm:my-6 sm:text-lg">
+              Search free lecture notes and past exam papers from engineering courses across Maharashtra.
             </p>
 
             {/* Omnibox Search with WebMCP Declarative Tool Support */}
             <Form 
               action="/notes" 
-              className="relative max-w-2xl mx-auto group mb-6"
+              className="archive-search mb-4"
               {...({
                 toolname: "search_materials",
                 tooldescription: "Search university lecture notes, past year question papers (PYQs), and syllabus guides across engineering branches and universities"
@@ -366,27 +271,25 @@ export function GuestLanding() {
               data-mcp-tool="search_materials"
               data-mcp-description="Search university lecture notes, past year question papers (PYQs), and syllabus guides across engineering branches and universities"
             >
-              <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <Search className="w-5 h-5 text-zinc-400 group-focus-within:text-zinc-900 transition-colors" />
-              </div>
+              <Search aria-hidden="true" className="size-5 shrink-0 text-zinc-500" />
               <input
                 ref={searchInputRef}
                 type="text"
                 name="q"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for subjects, topics, or course codes..."
-                className="w-full pl-14 pr-32 py-4 sm:py-5 bg-white border-2 border-zinc-200 rounded-2xl text-base text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-4 focus:ring-zinc-900/5 transition-all shadow-sm"
+                placeholder="Subject or topic"
+                className="min-w-0 flex-1 bg-transparent py-2 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-none"
                 data-mcp-input="q"
                 aria-label="Search study materials"
               />
-              <div className="absolute inset-y-2 right-2 flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <span className="hidden sm:inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-mono text-zinc-400 bg-zinc-100 rounded-md border border-zinc-200 select-none">
                   <kbd className="font-sans">⌘</kbd>K
                 </span>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center px-6 py-2.5 sm:py-3 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium rounded-xl transition-colors shadow-sm cursor-pointer"
+                  className="archive-primary min-h-11 rounded-lg px-3 sm:px-5 text-sm font-semibold"
                 >
                   Search
                 </button>
@@ -395,265 +298,49 @@ export function GuestLanding() {
 
             {/* Trending */}
             {trendingTopics.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-zinc-500 min-h-[36px]">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
                 <TrendingUp className="w-4 h-4 mr-1 shrink-0" />
                 <span className="shrink-0 font-medium">Trending:</span>
                 {trendingTopics.map((topic) => (
                   <Link
                     key={topic.label}
                     href={`/notes?q=${encodeURIComponent(topic.query)}`}
-                    className="px-3 py-1 rounded-md bg-zinc-50 hover:bg-zinc-100 text-zinc-700 transition-colors text-xs sm:text-sm font-medium"
+                    className="rounded-sm text-xs sm:text-sm text-zinc-700 underline decoration-[#bcc1d4] underline-offset-4 hover:decoration-[#354bc0] hover:text-[#202d62] px-1 py-1"
                   >
                     {topic.label}
                   </Link>
                 ))}
               </div>
             )}
-          </div>
         </div>
-      </div>
+        <FeaturedDocument />
+      </section>
 
-      {/* University Marquee */}
-      <div className="border-y border-zinc-200/70 bg-zinc-50/60 py-8 overflow-hidden relative min-h-[160px] sm:min-h-[192px]">
-        <div className="text-center mb-4">
-          <p className="text-[11px] font-mono uppercase tracking-widest text-zinc-400 font-semibold">
-            Serving engineering students across 25+ Maharashtra technical universities
-          </p>
-        </div>
-        <InfiniteMarquee
-          speed={30}
-          pauseOnHover={true}
-          gap="2.5rem"
-          items={[
-            { name: 'Pune University (SPPU)', src: '/logos/Pune.png' },
-            { name: 'Mumbai University', src: '/logos/Mumbai.png', invert: true },
-            { name: 'Shivaji University', src: '/logos/Shivaji.jpg' },
-            { name: 'DBATU', src: '/logos/DBATU.png' },
-            { name: 'Nagpur University', src: '/logos/Nagpur.png' },
-            { name: 'Amravati University', src: '/logos/Amravati.jpg' },
-            { name: 'BAMU', src: '/logos/BAMU.png' },
-          ].map((uni, j) => (
-            <UniversityLogo key={j} uni={uni} />
-          ))}
-        />
-      </div>
-
-      {/* Platform Impact Stats Section */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-20">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-6 bg-white/90 backdrop-blur-md border border-zinc-200/90 rounded-2xl shadow-sm">
-          <div className="p-3 sm:p-4 text-center">
-            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
-              <CountUp to={730} suffix="+" />
-            </p>
-            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-1 uppercase tracking-wider">
-              Verified Materials
-            </p>
-          </div>
-          <div className="p-3 sm:p-4 text-center border-t sm:border-t-0 sm:border-l border-zinc-100">
-            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
-              <CountUp to={25} suffix="+" />
-            </p>
-            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-1 uppercase tracking-wider">
-              Universities
-            </p>
-          </div>
-          <div className="p-3 sm:p-4 text-center border-t sm:border-t-0 sm:border-l border-zinc-100">
-            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
-              <CountUp to={100} suffix="%" />
-            </p>
-            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-1 uppercase tracking-wider">
-              Free Access
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-32">
-        
-        {/* Core Value Props */}
-        {/* Bento Grid Features */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
-          
-          {/* Card 1: Notes (spans 7 cols) */}
-          <div className="hidden md:block col-span-1 md:col-span-7 bg-white border border-zinc-200/80 rounded-3xl p-6 sm:p-10 relative overflow-hidden group hover:border-zinc-300 transition-colors shadow-sm">
-            <div className="relative z-10 max-w-sm mb-8 md:mb-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-100 flex items-center justify-center mb-5 border border-zinc-200/50">
-                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-800" />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-semibold text-zinc-950 mb-2 sm:mb-3 tracking-tight">Topper-written summaries</h3>
-              <p className="text-sm sm:text-base text-zinc-500 leading-relaxed">
-                Skip the messy textbook chapters. Access precise, high-yield unit summaries designed specifically for last-minute revision.
-              </p>
-            </div>
-            
-            {/* Visual / Mockup inside the card (Visible on both mobile and desktop) */}
-            <div className="relative md:absolute md:-right-4 md:top-1/2 md:-translate-y-1/2 w-full md:w-80 mt-auto flex justify-center md:block">
-              <div className="w-64 sm:w-80 bg-white rounded-2xl border border-zinc-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 sm:p-5 transform md:rotate-3 group-hover:-rotate-1 transition-transform duration-500 translate-y-4 md:translate-y-0 relative">
-                <div className="flex items-center justify-between mb-4 border-b border-zinc-100 pb-3 sm:pb-4">
-                   <span className="text-[9px] sm:text-[10px] font-mono font-medium text-emerald-700 bg-emerald-50 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-100">UNIT 4</span>
-                   <span className="text-[9px] sm:text-[10px] font-mono text-zinc-400">PDF DOC</span>
-                </div>
-                <div className="h-3 sm:h-4 w-3/4 bg-zinc-100 rounded mb-2 sm:mb-3"></div>
-                <div className="h-2 sm:h-2.5 w-full bg-zinc-50 rounded mb-2 sm:mb-2.5"></div>
-                <div className="h-2 sm:h-2.5 w-5/6 bg-zinc-50 rounded mb-2 sm:mb-2.5"></div>
-                <div className="h-2 sm:h-2.5 w-4/6 bg-zinc-50 rounded"></div>
-                
-                {/* Archival Ink Stamp */}
-                <div className="absolute right-3 bottom-3">
-                  <InkStamp text="LECTURE NOTES" variant="accent" rotate={-8} size="sm" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: PYQs (spans 5 cols) */}
-          <div className="hidden md:flex col-span-1 md:col-span-5 bg-white border border-zinc-200/80 rounded-3xl p-6 sm:p-10 relative overflow-hidden hover:border-zinc-300 transition-colors shadow-sm flex-col justify-between">
-            <div>
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-100 flex items-center justify-center mb-5 border border-zinc-200/50">
-                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-800" />
-              </div>
-              <h3 className="text-xl sm:text-2xl font-semibold text-zinc-950 mb-2 sm:mb-3 tracking-tight">Identify patterns</h3>
-              <p className="text-sm sm:text-base text-zinc-500 leading-relaxed mb-6">
-                Master your exams with our structured database of previous year question papers across 30+ universities.
-              </p>
-            </div>
-
-            {/* Visual Tags - Horizontal Scroll on Mobile */}
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-2 px-2 sm:mx-0 sm:px-0 sm:flex-wrap">
-              {['2023', '2022', '2021', '2020'].map((year, i) => (
-                <div key={year} className={`shrink-0 px-3 py-1.5 sm:px-4 sm:py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-[11px] sm:text-xs font-mono text-zinc-600 flex items-center gap-1.5 sm:gap-2 ${i === 0 ? 'ring-1 ring-zinc-950 bg-white shadow-sm' : ''}`}>
-                  <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-50" />
-                  {year} PYQ
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Card 3: Free / Community (spans 12 cols, wide) */}
-          <div className="col-span-1 md:col-span-12 bg-zinc-950 rounded-3xl p-6 sm:p-12 relative overflow-hidden flex flex-col md:flex-row items-center justify-between group">
-            <div className="max-w-2xl z-10 w-full text-center md:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-white text-[10px] sm:text-xs font-medium mb-4 sm:mb-6 backdrop-blur-sm">
-                <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span>Open Educational Utility</span>
-              </div>
-              <h3 className="text-xl sm:text-3xl font-semibold text-white mb-3 sm:mb-4 tracking-tight">
-                100% Free. <AnnotatedText variant="wavy" color="#34d399">No paywalls.</AnnotatedText>
-              </h3>
-              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-                LastBench is built by students, for students. We believe educational resources should be universally accessible. No subscriptions, no hidden fees, ever.
-              </p>
-            </div>
-            
-            {/* Visual: Avatars */}
-            <div className="mt-8 md:mt-0 flex items-center justify-center relative z-10 w-full md:w-auto">
-              <div className="flex -space-x-3 sm:-space-x-4">
-                {[
-                  { initials: 'RK', color: 'from-blue-500 to-cyan-500' },
-                  { initials: 'SJ', color: 'from-emerald-400 to-teal-500' },
-                  { initials: 'AM', color: 'from-violet-500 to-purple-500' },
-                  { initials: 'PR', color: 'from-orange-400 to-rose-500' }
-                ].map((user, i) => (
-                  <div key={i} className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-zinc-950 flex items-center justify-center transform transition-transform group-hover:-translate-y-1 overflow-hidden relative shadow-md`} style={{ transitionDelay: `${i * 50}ms` }}>
-                    <div className={`absolute inset-0 bg-gradient-to-br ${user.color} opacity-90`} />
-                    <span className="relative z-10 text-[9px] sm:text-[11px] font-bold text-white tracking-wider">{user.initials}</span>
-                  </div>
-                ))}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-zinc-950 border-2 border-zinc-950 flex items-center justify-center text-[10px] sm:text-xs font-bold z-20 shadow-xl group-hover:-translate-y-1 transition-transform" style={{ transitionDelay: '200ms' }}>
-                  +1k
-                </div>
-              </div>
-            </div>
-            
-            {/* Subtle grid background inside dark card */}
-            <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
-          </div>
-
-          {/* Card 4: LastBench Micros (The 15-Minute Exam Revision Secret) */}
-          <div className="col-span-1 md:col-span-12 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black text-white rounded-3xl p-6 sm:p-10 relative overflow-hidden border border-zinc-800 shadow-xl">
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
-              <div className="max-w-xl text-center lg:text-left space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-mono">
-                  <Scissors className="w-3.5 h-3.5" />
-                  <span>NEW: 4-in-1 & 8-in-1 Micro Pocket Converter</span>
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white font-sans">
-                  The College Micro-Xerox Secret, Re-Engineered.
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Turn heavy syllabus notes or your uploaded PDFs into compact, foldable pocket sheets. 
-                  Zero unreadable xerox smudges. Built-in cut lines and double-sided print alignment.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href="/micros"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-950 font-medium text-xs sm:text-sm hover:bg-zinc-100 transition-colors shadow-sm"
-                  >
-                    <span>Launch Micro Generator</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Visual Mini Pocket Card Demo */}
-              <div className="w-full sm:w-auto flex justify-center">
-                <div className="bg-zinc-900/90 border border-zinc-700/80 rounded-2xl p-4 shadow-2xl max-w-xs w-full font-mono text-[11px] space-y-3">
-                  <div className="flex items-center justify-between text-zinc-400 border-b border-zinc-800 pb-2">
-                    <span className="flex items-center gap-1.5 text-zinc-200 font-bold">
-                      <Layers className="w-3.5 h-3.5 text-amber-400" />
-                      4-in-1 Pocket Quad
-                    </span>
-                    <span className="text-emerald-400 font-bold">75% Paper Saved</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-[9px]">
-                    <div className="p-2 rounded bg-zinc-800/80 border border-zinc-700/60 text-zinc-300">
-                      <p className="font-bold text-white">#1 Formulas</p>
-                      <p className="text-zinc-400 truncate mt-0.5">RLC Resonance</p>
-                    </div>
-                    <div className="p-2 rounded bg-zinc-800/80 border border-zinc-700/60 text-zinc-300">
-                      <p className="font-bold text-white">#2 Pinouts</p>
-                      <p className="text-zinc-400 truncate mt-0.5">8086 Pins</p>
-                    </div>
-                    <div className="p-2 rounded bg-zinc-800/80 border border-zinc-700/60 text-zinc-300">
-                      <p className="font-bold text-white">#3 Flowcharts</p>
-                      <p className="text-zinc-400 truncate mt-0.5">Booth Multiplier</p>
-                    </div>
-                    <div className="p-2 rounded bg-zinc-800/80 border border-zinc-700/60 text-zinc-300">
-                      <p className="font-bold text-white">#4 Differences</p>
-                      <p className="text-zinc-400 truncate mt-0.5">SRAM vs DRAM</p>
-                    </div>
-                  </div>
-                  <div className="pt-1 text-center text-zinc-500 text-[10px]">
-                    ✂ Includes folding guides for shirt-pocket size
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8 space-y-8 sm:space-y-12">
+        <StudyResources />
         {/* Curriculum Explorer */}
-        <div className="bg-white rounded-[2rem] border border-zinc-200 overflow-hidden shadow-sm">
-          <div className="p-8 sm:p-12 border-b border-zinc-100">
+        <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
+          <div className="p-5 sm:p-9 border-b border-zinc-100">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <h2 className="text-3xl font-bold text-zinc-900 mb-4">Explore Curriculum</h2>
+                <h2 className="text-3xl sm:text-4xl font-medium tracking-[-.05em] text-zinc-900 mb-2">Browse by branch</h2>
                 <p className="text-lg text-zinc-600 max-w-xl">
-                  Find the exact materials for your semester. Organized by branch and subject to save you time.
+                  Choose your branch to explore subjects and lecture notes.
                 </p>
               </div>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-3">
                 <Link href="/notes" className="inline-flex items-center justify-center px-6 py-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-sm font-semibold rounded-xl transition-colors">
                   View Notes
                 </Link>
-                <Link href="/pyqs" className="inline-flex items-center justify-center px-6 py-3 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition-colors">
+                <Link href="/pyqs" className="inline-flex items-center justify-center px-6 py-3 archive-primary text-sm font-semibold rounded-xl transition-colors">
                   View PYQs
                 </Link>
               </div>
             </div>
           </div>
-          
+
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-4 border-r border-zinc-100 p-6 space-y-2 bg-zinc-50/50">
+            <div className="lg:col-span-4 grid grid-cols-2 content-start gap-2 border-b border-zinc-100 bg-zinc-50 p-3 sm:grid-cols-3 lg:grid-cols-1 lg:border-r lg:p-5">
               {([
                 { id: 'comp' as const, label: 'Computer Engineering' },
                 { id: 'it' as const, label: 'Information Tech' },
@@ -664,10 +351,11 @@ export function GuestLanding() {
               ]).map((tab) => (
                 <button
                   key={tab.id}
+                  aria-pressed={activeBranchTab === tab.id}
                   onClick={() => setActiveBranchTab(tab.id)}
-                  className={`w-full text-left px-5 py-4 rounded-xl text-sm font-medium transition-all flex items-center justify-between group ${
+                  className={`w-full text-left px-3 py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-between group ${
                     activeBranchTab === tab.id
-                      ? 'bg-white shadow-sm border border-zinc-200/60 text-zinc-900'
+                      ? 'bg-[#e8edff] text-[#202d62]'
                       : 'text-zinc-600 hover:bg-zinc-100/50'
                   }`}
                 >
@@ -676,15 +364,15 @@ export function GuestLanding() {
                 </button>
               ))}
             </div>
-            <div className="lg:col-span-8 p-8 sm:p-12">
-              <div className="mb-8 flex items-center justify-between">
+            <div className="lg:col-span-8 p-5 sm:p-9">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-2xl font-bold text-zinc-900 mb-2">{activeBranch.title}</h3>
                   <p className="text-zinc-600">{activeBranch.description}</p>
                 </div>
                 <Link
                   href={`/notes?branch=${encodeURIComponent(activeBranch.branchFilter)}`}
-                  className="hidden sm:inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                  className="inline-flex items-center text-sm font-medium text-indigo-800 hover:text-indigo-700"
                 >
                   View full branch <ArrowRight className="ml-1 w-4 h-4" />
                 </Link>
@@ -696,7 +384,7 @@ export function GuestLanding() {
                     href={`/notes?q=${encodeURIComponent(sub.name)}`}
                     className="p-5 rounded-2xl border border-zinc-200 bg-white hover:border-zinc-300 hover:shadow-sm transition-all group cursor-pointer block"
                   >
-                    <h4 className="font-semibold text-zinc-900 mb-2 group-hover:text-emerald-600 transition-colors">{sub.name}</h4>
+                    <h4 className="font-semibold text-zinc-900 mb-2 group-hover:text-indigo-800 transition-colors">{sub.name}</h4>
                     <p className="text-sm text-zinc-500 line-clamp-2">Units: {sub.topics}</p>
                   </Link>
                 ))}
@@ -705,11 +393,11 @@ export function GuestLanding() {
           </div>
         </div>
 
-        {/* CTA Section */}
-        <div className="bg-zinc-900 rounded-[2rem] p-10 sm:p-16 text-center">
-          <h2 className="text-3xl sm:text-5xl font-bold text-white mb-6">Built by students, for students.</h2>
-          <p className="text-lg text-zinc-400 max-w-2xl mx-auto mb-10">
-            Have high-quality notes or recent question papers? Contribute to the archive and help thousands of peers prepare for their exams.
+        {/* Contribution and account actions */}
+        <div className="bg-[#202d62] rounded-2xl px-5 py-9 sm:p-16 text-center">
+          <h2 className="text-3xl sm:text-5xl font-bold text-white mb-6">Contribute to the archive</h2>
+          <p className="text-base text-indigo-50 max-w-2xl mx-auto mb-10">
+            Share a set of notes or a past paper with students taking the same course.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
@@ -722,13 +410,12 @@ export function GuestLanding() {
             </button>
             <button
               onClick={() => openAuthModal('signup')}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 bg-zinc-800 text-white text-base font-semibold rounded-xl hover:bg-zinc-700 transition-colors border border-zinc-700"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 bg-transparent text-white text-base font-semibold rounded-xl hover:bg-zinc-700 transition-colors border border-white/40"
             >
               Create Free Account
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

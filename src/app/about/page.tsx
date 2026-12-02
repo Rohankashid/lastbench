@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { BookOpen, ShieldCheck, GraduationCap, Users } from 'lucide-react';
 
 export const metadata = {
@@ -10,8 +9,8 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="relative min-h-screen py-16 px-4 sm:px-6 lg:px-8 bg-zinc-50/50">
-      <BackgroundGrid variant="grid" />
+    <div className="relative min-h-screen">
+
       <div className="relative max-w-3xl mx-auto space-y-12">
         
         {/* Header */}
@@ -22,7 +21,7 @@ export default function AboutPage() {
               Our Mission
             </span>
           </div>
-          <h1 className="text-4xl font-semibold text-zinc-950 tracking-tight mb-4">
+          <h1 className="archive-heading mb-4">
             Democratizing Engineering Education.
           </h1>
           <p className="text-lg text-zinc-600 leading-relaxed max-w-2xl">

@@ -38,7 +38,7 @@ export default async function Page({ params }: Props) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
     <a href="/materials" className="underline">Document archive</a>
     <p>{kind}</p>
-    <h1 className="text-3xl font-bold">{title}</h1>
+    <h1 className="archive-heading [overflow-wrap:anywhere]">{title}</h1>
     <dl className="space-y-2">{facts.map(([label, value]) =>
       <div key={label}><dt className="inline font-semibold">{label} </dt><dd className="inline">{value}</dd></div>)}</dl>
     {preview && <a className="block underline" href={archive + '?v=' + encodeURIComponent(doc.id)}>Open document viewer</a>}

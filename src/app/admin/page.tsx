@@ -8,7 +8,6 @@ import { collection, getDocs, deleteDoc, doc, getDoc } from 'firebase/firestore'
 import { ref, deleteObject } from 'firebase/storage';
 import { db, storage } from '@/lib/firebase';
 import { supabase } from '@/lib/supabase';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
@@ -480,14 +479,14 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-      <BackgroundGrid variant="grid" />
+    <div className="relative min-h-screen">
+
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
           <div>
-            <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight">
+            <h1 className="archive-heading">
               Admin Management
             </h1>
             <p className="text-xs text-zinc-500 mt-1">
@@ -720,17 +719,13 @@ export default function AdminPanel() {
                   <label className="block text-xs font-medium text-zinc-700 mb-1">
                     Semester <span className="text-rose-500">*</span>
                   </label>
-                  <select
-                    required
+                  <SearchableSelect
                     value={formData.semester}
-                    onChange={(e) => setFormData(prev => ({ ...prev, semester: e.target.value }))}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 transition-colors"
-                  >
-                    <option value="">Select Sem</option>
-                    {SEMESTERS.map(s => (
-                      <option key={s.value} value={s.value}>{s.label}</option>
-                    ))}
-                  </select>
+                    onChange={value => setFormData(prev => ({ ...prev, semester: value }))}
+                    options={SEMESTERS}
+                    placeholder="Select Semester"
+                    required
+                  />
                 </div>
 
                 {formData.category === 'pyq' ? (
@@ -738,18 +733,13 @@ export default function AdminPanel() {
                     <label className="block text-xs font-medium text-zinc-700 mb-1">
                       Exam Year <span className="text-rose-500">*</span>
                     </label>
-                    <select
-                      required
+                    <SearchableSelect
                       value={formData.year}
-                      onChange={(e) => setFormData(prev => ({ ...prev, year: e.target.value }))}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 transition-colors"
-                    >
-                      <option value="">Select Year</option>
-                      {Array.from({ length: 6 }, (_, i) => {
-                        const yr = new Date().getFullYear() - i;
-                        return <option key={yr} value={yr}>{yr}</option>;
-                      })}
-                    </select>
+                      onChange={value => setFormData(prev => ({ ...prev, year: value }))}
+                      options={Array.from({ length: 6 }, (_, i) => String(new Date().getFullYear() - i)).map(year => ({ value: year, label: year }))}
+                      placeholder="Select exam year"
+                      required
+                    />
                   </div>
                 ) : (
                   <div>

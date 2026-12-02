@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] pt-24 pb-16 px-4">
+    <div className="min-h-screen pt-2 sm:pt-6 pb-12">
       <div className="max-w-3xl mx-auto bg-white border border-zinc-200 rounded-2xl p-8 sm:p-12 shadow-sm">
-        <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight mb-2">Privacy Policy</h1>
+        <h1 className="archive-heading mb-2">Privacy Policy</h1>
         <p className="text-sm text-zinc-500 mb-8 font-mono">
           Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
         </p>

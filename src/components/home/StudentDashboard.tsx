@@ -7,8 +7,7 @@ import Form from 'next/form';
 import { User } from 'firebase/auth';
 import { collection, query, orderBy, limit, getDocs, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { motion } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
+import { FeaturedDocument, StudyResources } from './ArchiveHome';
 import { DocumentViewer } from '@/components/ui/DocumentViewer';
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
 import { useBookmarks } from '@/context/BookmarkContext';
@@ -16,15 +15,8 @@ import { trackDocumentDownload } from '@/lib/analytics';
 import { 
   Search, 
   Plus, 
-  BookOpen, 
-  FileText, 
-  ArrowRight, 
   Eye, 
   Download, 
-  GraduationCap, 
-  MapPin,
-  Calendar,
-  Sparkles,
   Flame,
   ArrowUpRight,
   School,
@@ -207,368 +199,191 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
       });
 
   return (
-    <div className="relative min-h-[calc(100vh-64px)] overflow-hidden bg-zinc-50/40">
-      <BackgroundGrid variant="grid" />
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 pt-10 pb-20 space-y-10">
-        
-        {/* ========================================================================= */}
-        {/* Welcome Header + Academic Profile Badge                                   */}
-        {/* ========================================================================= */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="border-b border-zinc-200 pb-8"
-        >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              {/* <div className="flex items-center gap-2 mb-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
-                  Academic Session Active
-                </span>
-              </div> */}
-              <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-tight">
-                Welcome back, {displayName}.
-              </h1>
-              <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-xl">
-                Access your verified syllabus resources, lecture notes, and university question banks.
-              </p>
-            </div>
-
-            {/* Action Controls */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/micros"
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/80 text-amber-950 text-xs font-medium hover:bg-amber-100 transition-colors shadow-xs"
-              >
-                <Scissors className="w-3.5 h-3.5 text-amber-700" />
-                <span>Micro Xerox (4-up)</span>
-              </Link>
-              <Link
-                href="/upload"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 text-white text-xs font-medium hover:bg-zinc-800 transition-colors shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Share Material</span>
-              </Link>
-              <Link
-                href="/profile"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-700 text-xs font-medium hover:bg-zinc-50 transition-colors shadow-sm"
-              >
-                <span>My Profile</span>
-              </Link>
-            </div>
+    <div className="library-home min-h-screen bg-[#faf9f6] text-zinc-950">
+      <section className="founders-band text-white">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-5 sm:px-8 lg:flex-row lg:items-center">
+          <div>
+            <h1 className="break-words text-3xl font-medium tracking-tight sm:text-4xl">
+              Welcome back, <span className="archive-serif">{displayName}</span>.
+            </h1>
+            {userProfile?.isFoundingMember && <p className="mt-1 text-sm text-amber-200">Founders Club member</p>}
           </div>
-
-          {/* Personalized Academic Banner (if profile has university or branch) */}
-          {userProfile && (userProfile.university || userProfile.branch) ? (
-            <div className="mt-6 p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-800 shrink-0">
-                  <School className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-zinc-950">
-                    {userProfile.university || 'Maharashtra Engineering'}
-                  </div>
-                  <div className="text-[11px] text-zinc-500 mt-0.5">
-                    {userProfile.branch || 'Engineering Stream'}
-                    {userProfile.semester ? ` • Semester ${userProfile.semester}` : ''}
-                  </div>
-                </div>
+          {/* Action Controls */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/micros"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-white/30 bg-white/10 text-white text-xs font-medium hover:bg-white/20 transition-colors shadow-xs"
+            >
+              <Scissors className="w-3.5 h-3.5 text-amber-200" />
+              <span>Micro Xerox (4-up)</span>
+            </Link>
+            <Link
+              href="/upload"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ffca55] text-[#231f35] text-xs font-semibold hover:bg-white transition-colors shadow-sm"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Share Material</span>
+            </Link>
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-700 text-xs font-medium hover:bg-zinc-50 transition-colors shadow-sm"
+            >
+              <span>My Profile</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+      <div className="mx-auto max-w-7xl space-y-6 px-5 py-6 sm:space-y-8 sm:px-8 sm:py-8">
+        <section className="grid items-center gap-6 lg:grid-cols-[1.18fr_1fr] lg:gap-12">
+          <div className="min-w-0 space-y-4">
+            <h2 className="text-3xl font-medium tracking-[-.05em] text-[#202d62] sm:text-5xl">Search the archive</h2>
+            <Form
+              action="/notes"
+              className="archive-search"
+              {...({
+                toolname: "search_materials",
+                tooldescription: "Search across all engineering subjects, semester notes, and past exam papers"
+              } as Record<string, string>)}
+              data-mcp-tool="search_materials"
+              data-mcp-description="Search across all engineering subjects, semester notes, and past exam papers"
+            >
+              <Search aria-hidden="true" className="size-5 shrink-0 text-zinc-500" />
+              <input
+                type="text"
+                name="q"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Subject or topic"
+                className="min-w-0 flex-1 bg-transparent py-2 text-base text-zinc-950 placeholder:text-zinc-500 focus-visible:outline-none"
+                data-mcp-input="q"
+                aria-label="Search study materials"
+              />
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="submit"
+                  className="archive-primary min-h-11 rounded-lg px-3 sm:px-5 text-sm font-semibold"
+                >
+                  Search
+                </button>
               </div>
+            </Form>
 
-              <div className="flex items-center gap-2">
-                {userProfile.branch && (
+            {/* Dynamic Trending Subject Chips */}
+            {trendingTopics.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span className="inline-flex items-center gap-1 text-[11px] text-zinc-600 font-medium">
+                  <Flame className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Trending:</span>
+                </span>
+                {trendingTopics.map((topic) => (
                   <Link
-                    href={`/notes?branch=${encodeURIComponent(userProfile.branch)}${userProfile.semester ? `&semester=${userProfile.semester}` : ''}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium transition-colors"
+                    key={topic.label}
+                    href={`/notes?q=${encodeURIComponent(topic.query)}`}
+                    className="px-2.5 py-1 rounded-lg border border-zinc-200/80 bg-white hover:bg-zinc-100 text-zinc-700 text-[11px] font-medium transition-colors"
                   >
-                    <span>My Branch Vault</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    {topic.label}
                   </Link>
-                )}
+                ))}
               </div>
-            </div>
-          ) : (
-            !loading && (
-              <div className="mt-6 p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start sm:items-center gap-3">
-                  <div>
-                    <div className="text-xs font-semibold text-zinc-950 tracking-tight">
-                      Complete your academic profile
-                    </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5 max-w-lg leading-relaxed">
-                      Add your University and Branch to instantly filter PYQs and notes tailored perfectly to your curriculum.
-                    </div>
-                  </div>
-                </div>
-                
-                <Link
-                  href="/profile"
-                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium transition-colors shadow-sm"
-                >
-                  <span>Update Profile</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            )
-          )}
-        </motion.div>
+            )}
 
-        {/* ========================================================================= */}
-        {/* Instant Search Bar + Trending Subjects + Quick Semester Jump              */}
-        {/* ========================================================================= */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-          className="space-y-3"
-        >
-          <Form 
-            action="/notes" 
-            className="relative"
-            {...({
-              toolname: "search_materials",
-              tooldescription: "Search across all engineering subjects, semester notes, and past exam papers"
-            } as Record<string, string>)}
-            data-mcp-tool="search_materials"
-            data-mcp-description="Search across all engineering subjects, semester notes, and past exam papers"
-          >
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-400">
-              <Search className="w-4 h-4" />
-            </div>
-            <input
-              type="text"
-              name="q"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search across all subjects, semester notes, and past exam papers..."
-              className="w-full pl-11 pr-28 py-3.5 bg-white border border-zinc-200/90 rounded-2xl text-xs sm:text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950/10 focus:border-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.02)] transition-all"
-              data-mcp-input="q"
-              aria-label="Search study materials"
-            />
-            <div className="absolute inset-y-1.5 right-1.5 flex items-center">
-              <button
-                type="submit"
-                className="px-4 py-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl transition-colors shadow-sm"
-              >
-                Search
-              </button>
-            </div>
-          </Form>
-
-          {/* Dynamic Trending Subject Chips */}
-          {trendingTopics.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <span className="inline-flex items-center gap-1 text-[11px] text-zinc-600 font-medium">
-                <Flame className="w-3.5 h-3.5 text-amber-500" />
-                <span>Trending:</span>
+            {/* Quick Semester Navigation Pills (with direct semester filter routing) */}
+            <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1 scrollbar-none">
+              <span className="font-mono text-[10px] uppercase text-zinc-400 mr-1 flex-shrink-0">
+                Quick Jump:
               </span>
-              {trendingTopics.map((topic) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
                 <Link
-                  key={topic.label}
-                  href={`/notes?q=${encodeURIComponent(topic.query)}`}
-                  className="px-2.5 py-1 rounded-lg border border-zinc-200/80 bg-white hover:bg-zinc-100 text-zinc-700 text-[11px] font-medium transition-colors"
+                  key={sem}
+                  href={`/notes?semester=${sem}`}
+                  className="px-2.5 py-1 rounded-lg border border-zinc-200/80 bg-white hover:border-zinc-400 hover:text-zinc-950 text-zinc-600 text-xs font-mono transition-colors flex-shrink-0"
                 >
-                  {topic.label}
+                  Sem {sem}
                 </Link>
               ))}
             </div>
-          )}
-
-          {/* Quick Semester Navigation Pills (with direct semester filter routing) */}
-          <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1 scrollbar-none">
-            <span className="font-mono text-[10px] uppercase text-zinc-400 mr-1 flex-shrink-0">
-              Quick Jump:
-            </span>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
-              <Link
-                key={sem}
-                href={`/notes?semester=${sem}`}
-                className="px-2.5 py-1 rounded-lg border border-zinc-200/80 bg-white hover:border-zinc-400 hover:text-zinc-950 text-zinc-600 text-xs font-mono transition-colors flex-shrink-0"
-              >
-                Sem {sem}
-              </Link>
-            ))}
           </div>
-        </motion.div>
-
-        {/* ========================================================================= */}
-        {/* Asymmetric Workspace Hub (Breaks Repetitive Box Look)                     */}
-        {/* ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Primary Featured Card (7 cols) */}
-          <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-3xl p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200/60">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Syllabus Vault</span>
-                </span>
-                <span className="text-[11px] font-mono text-zinc-400">
-                  Semesters 1 to 8
-                </span>
+          <FeaturedDocument />
+        </section>
+        <StudyResources />
+        {/* Personalized Academic Banner (if profile has university or branch) */}
+        {userProfile && (userProfile.university || userProfile.branch) ? (
+          <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-800 shrink-0">
+                <School className="w-4 h-4" />
               </div>
-
-              <h2 className="text-xl font-semibold text-zinc-950 tracking-tight mb-2">
-                Curated Lecture Notes &amp; Unit Digests
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-6">
-                Explore chapter-wise typed notes, verified topper handwritten copies, and unit summaries optimized for quick revision.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                <Link
-                  href="/notes?search=Mathematics"
-                  className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/70 hover:bg-zinc-100 hover:border-zinc-300 transition-colors"
-                >
-                  <div className="text-xs font-semibold text-zinc-900">Engineering Maths</div>
-                  <div className="text-[11px] text-zinc-500 mt-0.5">Calculus, Linear Alg, M3</div>
-                </Link>
-                <Link
-                  href="/notes?search=Data%20Structures"
-                  className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/70 hover:bg-zinc-100 hover:border-zinc-300 transition-colors"
-                >
-                  <div className="text-xs font-semibold text-zinc-900">Core Computing</div>
-                  <div className="text-[11px] text-zinc-500 mt-0.5">DSA, OS, DBMS, Networks</div>
-                </Link>
+              <div>
+                <div className="text-xs font-semibold text-zinc-950">
+                  {userProfile.university || 'Maharashtra Engineering'}
+                </div>
+                <div className="text-[11px] text-zinc-500 mt-0.5">
+                  {userProfile.branch || 'Engineering Stream'}
+                  {userProfile.semester ? ` • Semester ${userProfile.semester}` : ''}
+                </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-zinc-100 flex items-center justify-between">
-              <Link
-                href="/notes"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-950 hover:text-zinc-700 transition-colors"
-              >
-                <span>Browse All Study Notes</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <span className="text-xs text-zinc-400 font-mono">100% Free Online</span>
+            <div className="flex items-center gap-2">
+              {userProfile.branch && (
+                <Link
+                  href={`/notes?branch=${encodeURIComponent(userProfile.branch)}${userProfile.semester ? `&semester=${userProfile.semester}` : ''}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl archive-primary text-xs font-medium transition-colors"
+                >
+                  <span>My Branch Vault</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
             </div>
           </div>
-
-          {/* Secondary Exam PYQ Vault (5 cols) */}
-          <div className="lg:col-span-5 bg-zinc-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-zinc-800 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 text-blue-400 text-xs font-medium border border-zinc-800">
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Exam PYQs</span>
-                </span>
-                <span className="text-[10px] font-mono text-zinc-400">
-                  5-Year Archive
-                </span>
+        ) : (
+          !loading && (
+            <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3">
+                <div>
+                  <div className="text-xs font-semibold text-zinc-950 tracking-tight">
+                    Complete your academic profile
+                  </div>
+                  <div className="text-[11px] text-zinc-500 mt-0.5 max-w-lg leading-relaxed">
+                    Add your University and Branch to instantly filter PYQs and notes tailored perfectly to your curriculum.
+                  </div>
+                </div>
               </div>
 
-              <h2 className="text-xl font-semibold tracking-tight mb-2">
-                University Past Papers
-              </h2>
-              <p className="text-xs text-zinc-400 leading-relaxed mb-6">
-                In-sem midterms, winter/summer end-sem question banks, and answer keys across SPPU, Mumbai University, DBATU, and autonomous colleges.
-              </p>
-
-              <div className="space-y-2 mb-6">
-                <Link
-                  href="/pyqs?university=SPPU"
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 text-xs text-zinc-300 hover:text-white transition-colors"
-                >
-                  <span>SPPU Pune Exam Papers</span>
-                  <ArrowRight className="w-3 h-3 text-zinc-500" />
-                </Link>
-                <Link
-                  href="/pyqs?university=Mumbai"
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 text-xs text-zinc-300 hover:text-white transition-colors"
-                >
-                  <span>Mumbai University Papers</span>
-                  <ArrowRight className="w-3 h-3 text-zinc-500" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-zinc-800 flex items-center justify-between">
               <Link
-                href="/pyqs"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-zinc-300 transition-colors"
+                href="/profile"
+                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl archive-primary text-xs font-medium transition-colors shadow-sm"
               >
-                <span>Access All Exam Papers</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Update Profile</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <span className="text-[11px] text-zinc-500 font-mono">Verified PDF scans</span>
             </div>
-          </div>
-
-        </div>
+          )
+        )}
+        <nav aria-label="Subject and university shortcuts" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#354bc0]">
+          <Link href="/notes?search=Mathematics" className="hover:underline">Engineering Maths</Link>
+          <Link href="/notes?search=Data%20Structures" className="hover:underline">Core Computing</Link>
+          <Link href="/pyqs?university=SPPU" className="hover:underline">SPPU Pune Exam Papers</Link>
+          <Link href="/pyqs?university=Mumbai" className="hover:underline">Mumbai University Papers</Link>
+        </nav>
 
         {/* ========================================================================= */}
         {/* Recent Community Uploads Feed with Category Filter Tabs                   */}
         {/* ========================================================================= */}
         <section className="pt-6 border-t border-zinc-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="w-3.5 h-3.5 text-zinc-500" />
-                <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 font-medium">
-                  COMMUNITY STUDY POOL
-                </span>
-              </div>
-              <h2 className="text-xl font-semibold text-zinc-950 tracking-tight">
-                Latest Shared Materials
-              </h2>
-            </div>
-
-            {/* In-feed Category Switcher */}
-            <div className="flex items-center gap-1.5 p-1 bg-white border border-zinc-200 rounded-xl shadow-xs">
-              <button
-                onClick={() => setFeedCategory('all')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  feedCategory === 'all'
-                    ? 'bg-zinc-950 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                All Materials
-              </button>
-              <button
-                onClick={() => setFeedCategory('note')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  feedCategory === 'note'
-                    ? 'bg-zinc-950 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                Notes
-              </button>
-              <button
-                onClick={() => setFeedCategory('pyq')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  feedCategory === 'pyq'
-                    ? 'bg-zinc-950 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                PYQs
-              </button>
-              <button
-                onClick={() => setFeedCategory('saved')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all inline-flex items-center gap-1.5 ${
-                  feedCategory === 'saved'
-                    ? 'bg-zinc-950 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                <Bookmark className={`w-3 h-3 ${feedCategory === 'saved' ? 'fill-white' : ''}`} />
-                Saved
-                {bookmarks.length > 0 && (
-                  <span className={`text-[10px] font-mono px-1 rounded ${
-                    feedCategory === 'saved' ? 'bg-white/20' : 'bg-zinc-200/80 text-zinc-700'
-                  }`}>
-                    {bookmarks.length}
-                  </span>
-                )}
-              </button>
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
+              Latest Shared Materials
+            </h2>
+            <div role="group" aria-label="Filter materials" className="flex flex-wrap gap-2">
+              {([['all', 'All'], ['note', 'Notes'], ['pyq', 'PYQs'], ['saved', 'Saved']] as const).map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={feedCategory === value}
+                  onClick={() => setFeedCategory(value)}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 border-b-2 border-transparent px-2 text-sm text-zinc-600 hover:text-zinc-900 aria-pressed:border-[#354bc0] aria-pressed:font-medium aria-pressed:text-[#273da8] sm:px-3">
+                  {label}
+                  {value === 'saved' && bookmarks.length > 0 && <span className="text-xs">({bookmarks.length})</span>}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -591,7 +406,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                   <p className="text-xs text-zinc-500 mb-3">No study materials found in this category yet.</p>
                   <Link
                     href="/upload"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950 text-white rounded-lg text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 archive-primary rounded-lg text-xs font-medium"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Upload First Material</span>
@@ -604,47 +419,30 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
               {filteredMaterials.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-zinc-300 hover:shadow-sm transition-all"
+                  className="min-w-0 rounded-xl border border-zinc-200 bg-white px-4 pt-4 pb-1 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-medium border border-zinc-200/80">
-                        {item.category === 'pyq' ? 'PYQ' : 'NOTE'}
+                      <span className="text-xs text-zinc-500">
+                        {item.category === 'pyq' ? 'Past paper' : 'Lecture note'}
                       </span>
                       {item.semester && (
-                        <span className="font-mono text-[10px] text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           SEM {item.semester}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-sm font-semibold text-zinc-950 line-clamp-1 mb-1">
+                    <h3 title={item.name || item.title} className="truncate text-base font-semibold tracking-tight text-zinc-900">
                       {item.name || item.title}
                     </h3>
 
-                    <div className="space-y-1 mt-3 pt-3 border-t border-zinc-100 text-xs text-zinc-500 font-mono">
-                      {item.subject && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <GraduationCap className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
-                          <span className="truncate">{item.subject}</span>
-                        </div>
-                      )}
-                      {item.university && (
-                        <div className="flex items-center gap-1.5 truncate text-[11px]">
-                          <MapPin className="w-3 h-3 text-zinc-400 flex-shrink-0" />
-                          <span className="truncate">{item.university}</span>
-                        </div>
-                      )}
-                      {item.examYear && (
-                        <div className="flex items-center gap-1.5 text-[11px]">
-                          <Calendar className="w-3 h-3 text-zinc-400 flex-shrink-0" />
-                          <span>Exam: {item.examYear}</span>
-                        </div>
-                      )}
-                    </div>
+                    <p className="mt-1 truncate text-xs text-zinc-600">
+                      {[item.examYear, item.university || item.subject].filter(Boolean).join(' · ')}
+                    </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-3 [&>:last-child]:ml-auto">
                     <button
                       onClick={() => {
                         const targetUrl = item.fileUrl || item.downloadUrl;
@@ -661,7 +459,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                           });
                         }
                       }}
-                      className="flex-1 inline-flex justify-center items-center gap-1 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-xs font-medium rounded-lg transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-[#273da8] hover:underline"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Preview</span>
@@ -681,7 +479,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                           examYear: item.examYear,
                         });
                       }}
-                      className="flex-1 inline-flex justify-center items-center gap-1 px-3 py-1.5 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-[#273da8] hover:underline"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>

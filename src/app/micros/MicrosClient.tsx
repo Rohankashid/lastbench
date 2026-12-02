@@ -4,7 +4,6 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { 
   FileUp, 
   FileText,
@@ -227,8 +226,8 @@ export default function MicrosClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 pb-24 relative overflow-hidden">
-      <BackgroundGrid variant="grid" />
+    <div className="min-h-screen text-zinc-900 pb-24 relative overflow-hidden">
+
 
       {/* Hero Section */}
       <section className="pt-12 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -240,7 +239,7 @@ export default function MicrosClient() {
             <span className="font-mono text-zinc-600">4-in-1 & 8-in-1 Pocket Sheets</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-zinc-950 font-sans">
+          <h1 className="archive-heading">
             LastBench Micros
           </h1>
 
