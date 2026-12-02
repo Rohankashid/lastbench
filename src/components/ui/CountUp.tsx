@@ -28,6 +28,15 @@ export function CountUp({
     const el = ref.current;
     if (!el) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      el.textContent = `${prefix}${formattedTarget}${suffix}`;
+      return;
+    }
+
     let startTime: number | null = null;
     let animationFrameId: number;
 
@@ -63,7 +72,7 @@ export function CountUp({
       observer.disconnect();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [from, to, duration, decimals, prefix, suffix]);
+  }, [from, to, duration, decimals, prefix, suffix, formattedTarget]);
 
   return (
     <span ref={ref} className={`font-mono tabular-nums ${className}`}>

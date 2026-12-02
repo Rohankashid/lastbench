@@ -12,6 +12,7 @@ import { InfiniteMarquee } from '@/components/ui/InfiniteMarquee';
 import { CountUp } from '@/components/ui/CountUp';
 import { AnnotatedText } from '@/components/ui/AnnotatedText';
 import { InkStamp } from '@/components/ui/InkStamp';
+import { isMilestoneActive, milestoneConfig } from '@/config/milestone';
 import { 
   ArrowRight, 
   BookOpen, 
@@ -111,33 +112,44 @@ function FoundersClubBanner({ onSignUp }: { onSignUp: () => void }) {
 
   const spotsLeft = claimedCount !== null ? Math.max(0, FOUNDERS_LIMIT - claimedCount) : null;
   const isFull = spotsLeft !== null && spotsLeft <= 0;
+  const showMilestone = isMilestoneActive();
 
-  if (isFull) return null;
+  if (isFull && !showMilestone) return null;
 
   return (
     <div className="mb-8">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100 border border-zinc-200 hover:border-zinc-300 transition-colors cursor-pointer"
-      >
-        <Gift className="w-3.5 h-3.5 text-zinc-600" />
-        <span className="text-sm text-zinc-700 font-medium">
-          Founders Club
-        </span>
-        <span
-          suppressHydrationWarning
-          className="text-xs text-zinc-400 font-mono inline-flex items-center min-w-[72px]"
-        >
-          {spotsLeft !== null ? (
-            <span>{spotsLeft} spots left</span>
-          ) : (
-            <span className="inline-block w-16 h-3 bg-zinc-200/80 rounded-full animate-pulse" />
-          )}
-        </span>
-        <ChevronRight className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${expanded ? 'rotate-90' : ''}`} />
-      </button>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {!isFull && (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-100 border border-zinc-200 hover:border-zinc-300 transition-colors cursor-pointer"
+          >
+            <Gift className="w-3.5 h-3.5 text-zinc-600" />
+            <span className="text-sm text-zinc-700 font-medium">
+              Founders Club
+            </span>
+            <span
+              suppressHydrationWarning
+              className="text-xs text-zinc-400 font-mono inline-flex items-center min-w-[72px]"
+            >
+              {spotsLeft !== null ? (
+                <span>{spotsLeft} spots left</span>
+              ) : (
+                <span className="inline-block w-16 h-3 bg-zinc-200/80 rounded-full animate-pulse" />
+              )}
+            </span>
+            <ChevronRight className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${expanded ? 'rotate-90' : ''}`} />
+          </button>
+        )}
 
-      {expanded && (
+        {showMilestone && (
+          <span className="inline-flex items-center px-4 py-2 rounded-full bg-zinc-100 border border-zinc-200 text-sm text-zinc-700 font-medium">
+            {milestoneConfig.userCount} students. Thank you.
+          </span>
+        )}
+      </div>
+
+      {!isFull && expanded && (
         <div className="mt-4 text-left max-w-md mx-auto border border-zinc-200 rounded-xl bg-white p-5">
           <p className="text-xs text-zinc-500 mb-3">Exclusive perks for the first 100 signups</p>
           <div className="space-y-2 mb-4 text-sm text-zinc-600">
@@ -439,9 +451,17 @@ export function GuestLanding() {
       </div>
 
       {/* Platform Impact Stats Section */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-20">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-6 bg-white/90 backdrop-blur-md border border-zinc-200/90 rounded-2xl shadow-sm">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-20">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-6 bg-white/90 backdrop-blur-md border border-zinc-200/90 rounded-2xl shadow-sm">
           <div className="p-3 sm:p-4 text-center">
+            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
+              <CountUp to={milestoneConfig.userCount} />
+            </p>
+            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-1 uppercase tracking-wider">
+              Students
+            </p>
+          </div>
+          <div className="p-3 sm:p-4 text-center border-l border-zinc-100">
             <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
               <CountUp to={730} suffix="+" />
             </p>
@@ -449,7 +469,7 @@ export function GuestLanding() {
               Verified Materials
             </p>
           </div>
-          <div className="p-3 sm:p-4 text-center border-t sm:border-t-0 sm:border-l border-zinc-100">
+          <div className="p-3 sm:p-4 text-center border-t lg:border-t-0 lg:border-l border-zinc-100">
             <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
               <CountUp to={25} suffix="+" />
             </p>
@@ -457,7 +477,7 @@ export function GuestLanding() {
               Universities
             </p>
           </div>
-          <div className="p-3 sm:p-4 text-center border-t sm:border-t-0 sm:border-l border-zinc-100">
+          <div className="p-3 sm:p-4 text-center border-t border-l lg:border-t-0 border-zinc-100">
             <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-950">
               <CountUp to={100} suffix="%" />
             </p>
@@ -558,8 +578,8 @@ export function GuestLanding() {
                     <span className="relative z-10 text-[9px] sm:text-[11px] font-bold text-white tracking-wider">{user.initials}</span>
                   </div>
                 ))}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-zinc-950 border-2 border-zinc-950 flex items-center justify-center text-[10px] sm:text-xs font-bold z-20 shadow-xl group-hover:-translate-y-1 transition-transform" style={{ transitionDelay: '200ms' }}>
-                  +1k
+                <div className="h-10 sm:h-12 px-3.5 sm:px-4 rounded-full bg-white text-zinc-950 border-2 border-zinc-950 flex items-center justify-center text-[10px] sm:text-xs font-bold whitespace-nowrap z-20 shadow-xl group-hover:-translate-y-1 transition-transform" style={{ transitionDelay: '200ms' }}>
+                  {milestoneConfig.userCount} students
                 </div>
               </div>
             </div>
