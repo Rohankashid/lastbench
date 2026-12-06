@@ -483,7 +483,7 @@ export function AuthModal() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
+                    className="archive-primary w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? (
                       <>
@@ -626,16 +626,13 @@ export function AuthModal() {
                       <label className="block text-xs font-medium text-zinc-700 mb-1">
                         Year of Study
                       </label>
-                      <select
+                      <SearchableSelect
                         value={signUpData.studyingYear}
-                        onChange={(e) => setSignUpData({ ...signUpData, studyingYear: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-800 focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900"
-                      >
-                        <option value="">Select Year</option>
-                        {ACADEMIC_YEARS.map((y) => (
-                          <option key={y.value} value={y.value}>{y.label}</option>
-                        ))}
-                      </select>
+                        onChange={value => setSignUpData(prev => ({ ...prev, studyingYear: value }))}
+                        options={ACADEMIC_YEARS}
+                        placeholder="Select Year"
+                        clearable
+                      />
                     </div>
                   </div>
 
@@ -690,7 +687,7 @@ export function AuthModal() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
+                    className="archive-primary w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? (
                       <>
@@ -798,7 +795,7 @@ export function AuthModal() {
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
+                        className="archive-primary w-full inline-flex justify-center items-center gap-2 py-2.5 px-4 text-xs font-medium rounded-xl transition-colors shadow-sm disabled:opacity-50"
                       >
                         {loading ? (
                           <>

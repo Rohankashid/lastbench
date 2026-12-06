@@ -1,39 +1,36 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   LASTBENCH DESIGN SYSTEM (15+ YOE Minimalist & Precision Aesthetic)
-   Inspired by Rare UI, Linear, and Vercel.
-   Pure, high-contrast, architectural typography, no garish gradients.
+   LASTBENCH DESIGN TOKENS
+   Warm neutral surfaces, indigo/navy brand accents, and accessible focus states.
    ========================================================================== */
 
 :root {
-  /* Neutral Monochrome Canvas */
-  --bg-canvas: #fafafa;
+  --bg-canvas: #faf9f6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f4f4f5;
-  --bg-muted: #e4e4e7;
+  --bg-subtle: #f1f2fa;
+  --bg-muted: #e8edff;
 
-  /* High-Contrast Zinc Typography */
-  --text-primary: #09090b;
+  --text-primary: #171923;
   --text-secondary: #52525b;
   --text-tertiary: #71717a;
   --text-muted: #a1a1aa;
   --text-inverse: #ffffff;
 
-  /* Crisp 1px Architectural Borders */
-  --border-subtle: #f4f4f5;
-  --border-default: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --border-active: #09090b;
+  --border-subtle: #eeece7;
+  --border-default: #d6d9e5;
+  --border-strong: #b8bfd6;
+  --border-active: #354bc0;
 
-  /* Functional Accents (Restrained & Precise) */
-  --accent-primary: #18181b;
-  --accent-hover: #27272a;
-  --accent-blue: #2563eb;
+  --brand-ink: #202d62;
+  --brand-strong: #273da8;
+  --brand-accent: #354bc0;
+  --accent-primary: var(--brand-ink);
+  --accent-hover: #253ba6;
+  --accent-blue: var(--brand-accent);
   --accent-emerald: #10b981;
   --accent-rose: #f43f5e;
 
-  /* Precision Radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -41,13 +38,11 @@
   --radius-xl: 18px;
   --radius-full: 9999px;
 
-  /* Shadows (Soft, Multi-layered, Zero Colored Glows) */
   --shadow-micro: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
   --shadow-hover: 0 1px 3px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(0, 0, 0, 0.06);
   --shadow-dropdown: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
 
-  /* Fonts */
   --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -55,7 +50,15 @@
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
-  --color-primary: var(--accent-primary);
+  --color-subtle: var(--bg-subtle);
+  --color-muted: var(--bg-muted);
+  --color-ink: var(--text-primary);
+  --color-brand: var(--brand-ink);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-soft: var(--bg-muted);
+  --color-border: var(--border-default);
+  --color-primary: var(--brand-ink);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -82,8 +85,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+  border-color: var(--border-default);
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select):focus {
+  border-color: var(--brand-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 14%, transparent);
+}
+
 /* ==========================================================================
-   MINIMAL ARCHITECTURAL BACKGROUNDS (Rare UI Aesthetic)
+   BRAND TEXTURES
    ========================================================================== */
 
 /* Subtle grid line background */
@@ -111,7 +124,7 @@ body {
    ========================================================================== */
 
 *:focus-visible {
-  outline: 1.5px solid var(--text-primary);
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -130,12 +143,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: var(--brand-strong);
 }
 
 /* ==========================================================================
@@ -143,7 +156,7 @@ body {
    ========================================================================== */
 
 .minimal-card {
-  background-color: #ffffff;
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -151,7 +164,7 @@ body {
 }
 
 .minimal-card:hover {
-  border-color: #d4d4d8;
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-hover);
   transform: translateY(-1px);
 }

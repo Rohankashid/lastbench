@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] pt-24 pb-16 px-4 flex items-center justify-center">
+    <div className="min-h-screen pt-2 sm:pt-6 pb-12 flex items-center justify-center">
       <div className="max-w-xl w-full bg-white border border-zinc-200 rounded-2xl p-8 sm:p-12 shadow-sm text-center">
-        <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight mb-3">Contact Us</h1>
+        <h1 className="archive-heading mb-3">Contact Us</h1>
         <p className="text-sm text-zinc-500 mb-10 leading-relaxed max-w-md mx-auto">
           Whether you have a question, need to report a bug, or want to submit a copyright takedown request, we&apos;re here to help.
         </p>

@@ -177,11 +177,11 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         title={displayLabel}
-        className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs rounded-lg border text-left transition-colors bg-white ${
-          isOpen ? 'border-zinc-900 ring-1 ring-zinc-900' : 'border-zinc-200 hover:border-zinc-300'
-        } ${disabled ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed' : 'text-zinc-900'} ${buttonClassName}`}
+        className={`archive-select-trigger w-full flex items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-xs ${
+          disabled ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed' : 'text-zinc-900'
+        } ${buttonClassName}`}
       >
-        <span className={`truncate flex-1 ${!value ? 'text-zinc-400 font-normal' : 'font-medium'}`}>
+        <span className={`min-w-0 flex-1 whitespace-normal break-words ${!value ? 'text-zinc-400 font-normal' : 'font-medium'}`}>
           {displayLabel}
         </span>
 
@@ -245,7 +245,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
                   type="button"
                   onClick={() => handleSelect('')}
                   className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-zinc-50 transition-colors ${
-                    !value ? 'bg-zinc-100/80 font-medium text-zinc-950' : 'text-zinc-700'
+                    !value ? 'archive-option-selected font-medium' : 'text-zinc-700'
                   }`}
                 >
                   <span>{allOptionLabel}</span>
@@ -270,7 +270,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
                             onClick={() => handleSelect(opt.value)}
                             title={opt.label}
                             className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-zinc-50 transition-colors ${
-                              isSelected ? 'bg-zinc-100/90 font-medium text-zinc-950' : 'text-zinc-700'
+                              isSelected ? 'archive-option-selected font-medium' : 'text-zinc-700'
                             }`}
                           >
                             <span className="truncate flex-1">{opt.label}</span>
@@ -302,7 +302,7 @@ export const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
                         onClick={() => handleSelect(opt.value)}
                         title={opt.label}
                         className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-zinc-50 transition-colors ${
-                          isSelected ? 'bg-zinc-100/90 font-medium text-zinc-950' : 'text-zinc-700'
+                          isSelected ? 'archive-option-selected font-medium' : 'text-zinc-700'
                         }`}
                       >
                         <span className="truncate flex-1">{opt.label}</span>

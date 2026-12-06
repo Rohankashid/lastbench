@@ -10,6 +10,9 @@ export async function GET() {
     return NextResponse.json({ count });
   } catch (error) {
     console.error('Error fetching founders count:', error);
-    return NextResponse.json({ count: 0 });
+    return NextResponse.json(
+      { error: 'Failed to fetch founders count' },
+      { status: 500 }
+    );
   }
 }

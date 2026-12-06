@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function MicrosPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <MicrosClient />
     </Suspense>
   );

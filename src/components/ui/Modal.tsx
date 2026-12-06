@@ -48,7 +48,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   const confirmBtnClass = variant === 'danger'
     ? 'bg-rose-600 hover:bg-rose-700 text-white'
-    : 'bg-zinc-950 hover:bg-zinc-800 text-white';
+    : 'archive-primary';
 
   return (
     <AnimatePresence>

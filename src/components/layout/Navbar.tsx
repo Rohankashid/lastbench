@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthModal } from '@/context/AuthModalContext';
 import { usePathname } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Bookmark, ArrowUpRight, X, LogOut, User } from 'lucide-react';
+import { Bookmark, ChevronRight, X, LogOut, User } from 'lucide-react';
 import { useBookmarks } from '@/context/BookmarkContext';
 
 export default function Navbar() {
@@ -15,10 +16,12 @@ export default function Navbar() {
   const { openAuthModal } = useAuthModal();
   const { bookmarks } = useBookmarks();
   const pathname = usePathname();
+  const isHomePage = pathname === '/';
   const [isAdmin, setIsAdmin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,15 +55,18 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Lock scroll when mobile menu card is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isMobileMenuOpen) return;
+    const menu = menuRef.current;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false); };
+    menu?.showModal();
+    document.body.style.overflow = 'hidden';
+    desktop.addEventListener('change', closeOnDesktop);
     return () => {
+      menu?.close();
       document.body.style.overflow = '';
+      desktop.removeEventListener('change', closeOnDesktop);
     };
   }, [isMobileMenuOpen]);
 
@@ -69,8 +75,8 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Notes', path: '/notes' },
-    { name: 'PYQs', path: '/pyqs' },
-    { name: 'Micros', path: '/micros', badge: 'NEW' },
+    { name: 'Past papers', path: '/pyqs' },
+    { name: 'Micros', path: '/micros' },
     ...(user ? [{ name: 'Upload', path: '/upload' }] : []),
   ];
 
@@ -81,43 +87,39 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-zinc-200/80 transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-canvas/90 backdrop-blur-md transition-colors">
+        <div className={`max-w-7xl mx-auto ${isHomePage ? 'px-5 sm:px-8' : 'px-4 sm:px-6 lg:px-8'}`}>
           <div className="flex justify-between items-center h-16">
             
-            {/* Minimal Brand Typography */}
             <div className="flex items-center">
-              <Link href="/" className="flex items-center group">
-                <span className="text-base font-semibold text-zinc-950 tracking-tight">
-                  LastBench
+              <Link href="/" className="flex items-center gap-2.5 group">
+                <Image src="/icon.png" alt="" width={32} height={32} />
+                <span className="flex flex-col leading-none">
+                  <span className="text-[1.125rem] font-bold tracking-[-0.045em] text-zinc-950">
+                    Last<span className="text-[#354bc0]">Bench</span>
+                  </span>
+                  <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                    Engineering archive
+                  </span>
                 </span>
               </Link>
             </div>
 
             {/* Gooey / Spring Animated Desktop Nav (Rare UI Style) */}
-            <nav className="hidden md:flex items-center p-1 bg-zinc-100/80 rounded-full border border-zinc-200/60 shadow-inner">
+            <nav className="hidden md:flex items-center gap-1">
               {navLinks.map((link) => {
                 const active = isActive(link.path);
                 return (
                   <Link
                     key={link.name}
                     href={link.path}
-                    className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 ${
-                      active ? 'text-zinc-950 font-semibold' : 'text-zinc-500 hover:text-zinc-900'
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                      active ? 'bg-indigo-50 text-[#202d62] font-semibold' : 'text-zinc-500 hover:text-zinc-900'
                     }`}
                   >
-                    {active && (
-                      <div
-                        className="absolute inset-0 bg-white rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.08)] border border-zinc-200/50 -z-10"
-                      />
-                    )}
                     <span className="relative z-10 flex items-center gap-1.5">
                       {link.name}
-                      {link.badge && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[8.5px] font-mono font-semibold bg-zinc-950 text-white">
-                          {link.badge}
-                        </span>
-                      )}
                     </span>
                   </Link>
                 );
@@ -219,7 +221,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => openAuthModal('signup')}
-                    className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-medium text-white bg-zinc-950 hover:bg-zinc-800 transition-colors shadow-sm cursor-pointer"
+                    className="archive-primary inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-xs font-semibold shadow-sm cursor-pointer"
                   >
                     Create Account
                   </button>
@@ -231,7 +233,9 @@ export default function Navbar() {
             <div className="flex md:hidden items-center">
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="p-2 rounded-lg text-zinc-600 hover:bg-zinc-100 transition-colors"
+                aria-expanded={isMobileMenuOpen}
+                aria-haspopup="dialog"
+                className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-[#273da8] hover:bg-indigo-100"
                 aria-label="Open menu"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -243,73 +247,40 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Floating Menu Card (mkrting / Rare UI Minimalist Style) */}
       {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-[70] md:hidden flex items-start sm:items-center justify-center p-4 pt-6 sm:p-6 bg-black/50 backdrop-blur-md overflow-y-auto animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsMobileMenuOpen(false);
+        <dialog ref={menuRef} aria-labelledby="mobile-menu-title"
+          onCancel={() => setIsMobileMenuOpen(false)}
+          onClick={event => {
+            if (event.target === event.currentTarget) setIsMobileMenuOpen(false);
           }}
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-[#131a40]/55 backdrop:backdrop-blur-sm"
         >
-          {/* Floating Card */}
-          <div
-            className="w-full max-w-sm sm:max-w-md bg-white rounded-[2rem] shadow-2xl border border-zinc-100 p-6 sm:p-7 flex flex-col my-auto relative overflow-hidden animate-zoom-in"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Card Header */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-3xl font-bold tracking-tight text-zinc-950">
-                    Go exploring.
-                  </h2>
-                  <p className="text-xs text-zinc-500 mt-1.5 leading-relaxed max-w-[210px]">
-                    Semester notes, question papers, and syllabus guides.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-11 h-11 rounded-full border border-zinc-200/90 flex items-center justify-center text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 transition-colors shrink-0 cursor-pointer"
-                  aria-label="Close navigation"
-                >
-                  <X className="w-5 h-5 stroke-[1.75]" />
-                </button>
-              </div>
-
-              {/* Separator Line */}
-              <div className="w-full border-t border-zinc-200/80 my-4 sm:my-5" />
-
-              {/* Nav Items List with ArrowUpRight */}
-              <div className="flex flex-col divide-y divide-zinc-200/80">
-                {[
-                  { name: 'Notes', path: '/notes' },
-                  { name: 'PYQs', path: '/pyqs' },
-                  { name: 'Micros (4-in-1)', path: '/micros' },
-                  ...(user ? [{ name: 'Upload', path: '/upload' }] : []),
-                  { name: 'Home', path: '/' },
-                ].map((item) => {
-                  const active = isActive(item.path);
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.path}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between py-3.5 sm:py-4 text-2xl font-normal tracking-tight text-zinc-950 hover:text-zinc-600 transition-colors group cursor-pointer"
-                    >
-                      <span className={active ? 'font-semibold text-zinc-950 underline decoration-zinc-300 underline-offset-4' : ''}>
-                        {item.name}
-                      </span>
-                      <ArrowUpRight className="w-6 h-6 text-zinc-800 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform stroke-[1.75]" />
-                    </Link>
-                  );
-                })}
-              </div>
-
+          <div>
+            <div className="founders-band flex items-center justify-between px-5 py-3 text-white">
+              <h2 id="mobile-menu-title" className="text-xl font-semibold tracking-tight">Menu</h2>
+              <button type="button" aria-label="Close navigation" onClick={() => setIsMobileMenuOpen(false)}
+                className="grid size-11 place-items-center rounded-xl bg-white/10 hover:bg-white/20 focus-visible:outline-white">
+                <X className="size-5" />
+              </button>
+            </div>
+            <div className="p-4">
+              <nav aria-label="Mobile navigation" className="grid gap-1">
+                {navLinks.map(item => (
+                  <Link key={item.path} href={item.path}
+                    aria-current={isActive(item.path) ? 'page' : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center justify-between rounded-lg px-3 text-base font-medium text-[#202d62] hover:bg-indigo-50 aria-[current=page]:bg-indigo-50 aria-[current=page]:font-semibold aria-[current=page]:text-[#273da8]">
+                    {item.name}
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                  </Link>
+                ))}
+              </nav>
               {/* Bottom Auth / User Section */}
               {user ? (
                 <div className="mt-5 pt-4 border-t border-zinc-200/80 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 truncate mr-2">
-                      <div className="w-7 h-7 rounded-full bg-zinc-900 text-white font-mono text-xs flex items-center justify-center font-medium shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-[#273da8] text-white font-mono text-xs flex items-center justify-center font-medium shrink-0">
                         {getInitials(user.displayName || user.email)}
                       </div>
                       <div className="truncate">
@@ -335,7 +306,7 @@ export default function Navbar() {
                     <Link
                       href="/?tab=saved"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium transition-colors"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#273da8] text-xs font-medium transition-colors"
                     >
                       <Bookmark className="w-3.5 h-3.5 text-zinc-500" />
                       <span>Saved ({bookmarks.length})</span>
@@ -343,7 +314,7 @@ export default function Navbar() {
                     <Link
                       href="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium transition-colors"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#273da8] text-xs font-medium transition-colors"
                     >
                       <User className="w-3.5 h-3.5 text-zinc-500" />
                       <span>Profile</span>
@@ -377,7 +348,7 @@ export default function Navbar() {
                       setIsMobileMenuOpen(false);
                       openAuthModal('signup');
                     }}
-                    className="flex-1 py-3 text-center text-xs font-medium text-white bg-zinc-950 rounded-xl hover:bg-zinc-800 transition-colors shadow-sm cursor-pointer"
+                    className="flex-1 py-3 text-center text-xs font-medium archive-primary rounded-xl transition-colors shadow-sm cursor-pointer"
                   >
                     Create Account
                   </button>
@@ -385,6 +356,7 @@ export default function Navbar() {
               )}
             </div>
           </div>
+        </dialog>
         )}
     </>
   );

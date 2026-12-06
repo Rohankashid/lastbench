@@ -12,26 +12,24 @@ import { Spinner }
 from '@/components/ui/Spinner';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { motion } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { useToast } from '@/components/ui/Toast';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { SignInModal } from '@/components/ui/SignInModal';
 import { RequestPaperModal } from '@/components/ui/RequestPaperModal';
 import { DocumentViewer } from '@/components/ui/DocumentViewer';
 import { BookmarkButton } from '@/components/ui/BookmarkButton';
-import { InkStamp } from '@/components/ui/InkStamp';
 import { trackDocumentView, trackDocumentDownload } from '@/lib/analytics';
 import { 
   UNIVERSITY_SELECT_GROUPS, 
   BRANCH_SELECT_GROUPS, 
   SEMESTERS,
   getBranchSearchPattern,
+  resolveUniversity,
 } from '@/lib/constants/academic';
 import { toSearchQuery } from '@/lib/search';
 import { 
   FileText, 
   Search, 
-  GraduationCap, 
   RotateCcw,
   X,
   Lock,
@@ -70,6 +68,10 @@ const itemVariants = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } }
 };
+
+function normalizeUniversityFilter(value: string): string {
+  return resolveUniversity(value)?.name || value;
+}
 
 function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
   const { user: _user } = useAuth();
@@ -168,7 +170,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
     search: searchParams.get('q') || searchParams.get('search') || '',
     semester: searchParams.get('sem') || '',
     branch: searchParams.get('branch') || '',
-    university: searchParams.get('uni') || ''
+    university: normalizeUniversityFilter(searchParams.get('uni') || searchParams.get('university') || '')
   });
 
   // Keep filters in sync if user navigates with query parameters
@@ -176,14 +178,14 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
     const qParam = searchParams.get('q') || searchParams.get('search');
     const semParam = searchParams.get('sem');
     const branchParam = searchParams.get('branch');
-    const uniParam = searchParams.get('uni');
+    const uniParam = searchParams.get('uni') || searchParams.get('university');
 
     setFilters(prev => ({
       ...prev,
       search: qParam !== null ? qParam : prev.search,
       semester: semParam !== null ? semParam : prev.semester,
       branch: branchParam !== null ? branchParam : prev.branch,
-      university: uniParam !== null ? uniParam : prev.university,
+      university: uniParam !== null ? normalizeUniversityFilter(uniParam) : prev.university,
     }));
   }, [searchParams]);
 
@@ -201,7 +203,10 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
     }
 
     if (filters.university) {
-      q = q.or(`university.eq.${JSON.stringify(filters.university)},university_short.eq.${JSON.stringify(filters.university)}`);
+      const selectedUniversity = resolveUniversity(filters.university);
+      q = q.or(
+        `university.eq.${JSON.stringify(filters.university)},university_short.eq.${JSON.stringify(selectedUniversity?.shortName || filters.university)}`
+      );
     }
 
     if (filters.branch) {
@@ -342,10 +347,6 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
 
 
 
-  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFilters(prev => ({ ...prev, [name]: value }));
-  };
 
   const handleResetFilters = () => {
     setFilters({
@@ -360,18 +361,17 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
 
 
   return (
-    <div className="relative min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-      <BackgroundGrid variant="grid" />
-      <div className="max-w-[1600px] mx-auto space-y-8">
+    <div className="relative min-h-screen">
+      <div className="mx-auto space-y-4">
         
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+        <div className="collection-header">
           <div>
-            <h1 className="text-3xl font-semibold text-zinc-950 tracking-tight">
-              Previous Year Questions
+            <h1 className="archive-page-title">
+              Past exam papers
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              Community archive of university question papers shared for exam practice and revision.
+            <p className="archive-page-description">
+              Find university question papers by subject, branch or semester.
             </p>
           </div>
         </div>
@@ -380,50 +380,41 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-3 rounded-xl shadow-sm border border-zinc-200 relative z-20 space-y-3"
+          className="archive-filter-panel relative z-20 space-y-3"
         >
-          <div className="flex flex-col md:flex-row gap-3 items-center">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1.4fr]">
             
             {/* Search Input */}
-            <div className="w-full md:w-64">
+            <div className="min-w-0">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-400">
                   <Search className="h-4 w-4" />
                 </div>
                 <input
                   type="text"
-                  placeholder="Search exam papers, subjects..."
+                  placeholder="Search papers" aria-label="Search papers by subject or title"
                   value={filters.search}
                   onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                  className="block w-full pl-9 pr-3 py-2.5 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 bg-white text-zinc-900 font-medium placeholder:text-zinc-400"
+                  className="archive-input block w-full min-h-11 rounded-lg bg-white py-2.5 pl-9 pr-3 text-base font-medium text-zinc-900 placeholder:text-zinc-400 sm:text-sm"
                 />
               </div>
             </div>
 
-            <div className="w-full md:w-40">
-              <label htmlFor="semester" className="sr-only">Semester</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <GraduationCap className="h-4 w-4 text-zinc-400" />
-                </div>
-                <select
-                  id="semester"
-                  name="semester"
-                  value={filters.semester}
-                  onChange={handleFilterChange}
-                  className="block w-full pl-9 pr-8 py-2.5 text-xs border border-zinc-200 rounded-lg focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 bg-white text-zinc-800 font-medium"
-                >
-                  <option value="">All Semesters</option>
-                  {SEMESTERS.map(sem => (
-                    <option key={sem.value} value={sem.value}>{sem.label}</option>
-                  ))}
-                </select>
-              </div>
+            <div className="min-w-0">
+              <SearchableSelect
+                id="semester"
+                value={filters.semester}
+                onChange={(semester) => setFilters(prev => ({ ...prev, semester }))}
+                options={SEMESTERS}
+                placeholder="All Semesters"
+                allOptionLabel="All Semesters"
+                searchPlaceholder="Find semester"
+              />
             </div>
 
-            <div className="w-full md:w-60">
-              <label htmlFor="branch" className="sr-only">Branch</label>
+            <div className="min-w-0">
               <SearchableSelect
+                id="branch"
                 value={filters.branch}
                 onChange={(val) => setFilters(prev => ({ ...prev, branch: val }))}
                 groups={BRANCH_SELECT_GROUPS}
@@ -435,9 +426,9 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
               />
             </div>
 
-            <div className="w-full md:flex-1">
-              <label htmlFor="university" className="sr-only">University</label>
+            <div className="min-w-0">
               <SearchableSelect
+                id="university"
                 value={filters.university}
                 onChange={(val) => setFilters(prev => ({ ...prev, university: val }))}
                 groups={UNIVERSITY_SELECT_GROUPS}
@@ -492,7 +483,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
                 </span>
               )}
               {filters.university && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 text-[11px] font-medium border border-zinc-200 max-w-xs truncate">
+                <span className="inline-flex max-w-full items-center gap-1 break-words whitespace-normal rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-800">
                   Uni: {filters.university}
                   <button onClick={() => setFilters(p => ({ ...p, university: '' }))} className="hover:text-rose-600">
                     <X className="w-3 h-3" />
@@ -550,16 +541,16 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
               variants={containerVariants}
               initial="hidden"
               animate="show"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
             >
               {filteredPYQs.map((pyq) => (
                 <motion.div
                   variants={itemVariants}
                   key={pyq.id}
-                  className="bg-white border border-zinc-200 rounded-lg p-5 sm:p-6 flex flex-col hover:border-zinc-300 transition-colors shadow-sm"
+                  className="archive-result flex flex-col p-4 sm:p-5"
                 >
                   <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-sm sm:text-base font-semibold text-zinc-900 leading-tight line-clamp-2 pr-4">
+                    <h3 className="text-lg font-semibold tracking-tight text-[#20243c] leading-snug line-clamp-3 pr-3">
                       <Link 
                         href={`/materials/${pyq.id}`}
                         onClick={(e) => {
@@ -573,12 +564,12 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
                     </h3>
                     {(pyq.examYear || pyq.year) && (
                       <div className="shrink-0 mt-0.5">
-                        <InkStamp text={pyq.examYear || pyq.year} variant="approved" rotate={-4} size="sm" />
+                        <span className="rounded-md bg-[#e8edff] px-2 py-1 text-xs font-semibold text-[#202d62]">{pyq.examYear || pyq.year}</span>
                       </div>
                     )}
                   </div>
                   
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-[11px] text-zinc-500 uppercase tracking-wide font-medium mb-6">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-zinc-600 mb-5">
                     {pyq.subject && <span>{pyq.subject}</span>}
                     {pyq.subject && pyq.semester && <span className="text-zinc-300">•</span>}
                     {pyq.semester && <span>SEM {pyq.semester}</span>}
@@ -594,14 +585,14 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
                           e.preventDefault();
                           handleOpenPreview(pyq);
                         }}
-                        className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[#354bc0] hover:text-[#202d62] transition-colors cursor-pointer inline-flex items-center gap-1"
                       >
                         {!_user && <Lock className="w-3 h-3 text-amber-600 shrink-0" />}
                         <span>View</span>
                       </Link>
                       <button 
                         onClick={() => handleDownload(pyq)} 
-                        className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 uppercase tracking-wider transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[#354bc0] hover:text-[#202d62] transition-colors cursor-pointer inline-flex items-center gap-1"
                       >
                         {!_user && <Lock className="w-3 h-3 text-zinc-400 shrink-0" />}
                         <span>Download</span>
@@ -626,7 +617,7 @@ function PYQsContent({ initialPYQs = [] }: { initialPYQs?: PYQ[] }) {
             <button
               onClick={() => fetchNextPage()}
               disabled={loadingMore}
-              className="px-6 py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-full hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+              className="archive-primary px-6 py-2.5 text-sm font-medium rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
             >
               {loadingMore ? <span className="flex items-center justify-center gap-2"><Spinner size="sm" /> Loading...</span> : 'Load More'}
             </button>

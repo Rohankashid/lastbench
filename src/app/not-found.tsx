@@ -30,7 +30,7 @@ export default function NotFound() {
         
         <Link 
           href="/"
-          className="inline-flex items-center justify-center px-6 py-2.5 bg-zinc-950 text-white text-sm font-medium rounded-full hover:bg-zinc-800 transition-all shadow-sm"
+          className="archive-primary inline-flex items-center justify-center px-6 py-2.5 text-sm font-medium rounded-full transition-all shadow-sm"
         >
           Return to Dashboard
         </Link>

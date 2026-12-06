@@ -2,6 +2,7 @@ export interface UniversityOption {
   id: string;
   name: string;
   shortName: string;
+  aliases?: string[];
 }
 
 export interface UniversityGroup {
@@ -14,7 +15,7 @@ export const MAHARASHTRA_UNIVERSITY_GROUPS: UniversityGroup[] = [
     label: 'State Public Universities',
     options: [
       { id: 'sppu', name: 'Savitribai Phule Pune University (SPPU)', shortName: 'SPPU' },
-      { id: 'mu', name: 'University of Mumbai (MU)', shortName: 'Mumbai University' },
+      { id: 'mu', name: 'University of Mumbai (MU)', shortName: 'Mumbai University', aliases: ['Mumbai'] },
       { id: 'dbatu', name: 'Dr. Babasaheb Ambedkar Technological University (DBATU)', shortName: 'DBATU' },
       { id: 'rtmnu', name: 'Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU)', shortName: 'Nagpur University' },
       { id: 'sgbau', name: 'Sant Gadge Baba Amravati University (SGBAU)', shortName: 'Amravati University' },
@@ -134,6 +135,18 @@ export const ENGINEERING_BRANCH_GROUPS: BranchGroup[] = [
 
 export const ALL_UNIVERSITIES = MAHARASHTRA_UNIVERSITY_GROUPS.flatMap(g => g.options.map(o => o.name));
 export const ALL_BRANCHES = ENGINEERING_BRANCH_GROUPS.flatMap(g => g.options);
+
+export function resolveUniversity(value: string): UniversityOption | undefined {
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return undefined;
+
+  return MAHARASHTRA_UNIVERSITY_GROUPS
+    .flatMap(group => group.options)
+    .find(option =>
+      [option.id, option.name, option.shortName, ...(option.aliases || [])]
+        .some(alias => alias.toLowerCase() === normalized)
+    );
+}
 
 export interface SelectOption {
   value: string;

@@ -3,32 +3,27 @@ import Link from 'next/link';
 
 const Footer = () => {
   return (
-    <footer className="border-t border-zinc-200 bg-white text-zinc-600 py-12">
+    <footer className="border-t border-zinc-200 bg-canvas py-12 text-zinc-600">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-10">
           
           {/* Column 1: Brand & Architecture */}
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center">
-              <span className="text-base font-semibold text-zinc-950 tracking-tight">
-                LastBench
+              <span className="text-base font-semibold tracking-tight text-zinc-950">
+                Last<span className="text-[#354bc0]">Bench</span>
               </span>
             </div>
             <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
-              Community-driven academic study pool for engineering students. Open peer-shared lecture digests, university previous year question papers, and syllabus reference aids.
+              Free lecture notes, university exam papers and revision tools for engineering students.
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider">
-                30+ Universities Covered
-              </span>
-            </div>
+
           </div>
 
           {/* Column 2: Navigation */}
           <div className="space-y-3">
             <h4 className="font-mono text-[11px] uppercase tracking-wider text-zinc-900 font-semibold">
-              Repository
+              Resources
             </h4>
             <nav className="flex flex-col space-y-2 text-xs">
               <Link href="/materials" className="hover:underline">Document archive</Link>
@@ -75,8 +70,8 @@ const Footer = () => {
             </h4>
             <div className="space-y-2 text-xs">
               <a 
-                href="mailto:contact.lastbench@gmail.com" 
-                className="text-zinc-600 hover:text-zinc-950 transition-colors inline-block"
+                href="mailto:contact.lastbench@gmail.com"
+                className="max-w-full [overflow-wrap:anywhere] text-zinc-600 hover:text-zinc-950 transition-colors inline-block"
               >
                 contact.lastbench@gmail.com
               </a>
@@ -104,11 +99,9 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
           <p className="font-mono text-[11px] text-zinc-400">
-            &copy; {new Date().getFullYear()} LastBench &bull; Open Academic Study Companion
+            &copy; {new Date().getFullYear()} LastBench
           </p>
-          <div className="flex items-center gap-4 font-mono text-[11px] text-zinc-400">
-            <span>Engineering Streams: CSE &bull; IT &bull; ENTC &bull; MECH &bull; CIVIL</span>
-          </div>
+
         </div>
       </div>
     </footer>

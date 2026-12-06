@@ -4,7 +4,6 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BackgroundGrid } from '@/components/ui/BackgroundGrid';
 import { 
   FileUp, 
   FileText,
@@ -227,8 +226,8 @@ export default function MicrosClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 pb-24 relative overflow-hidden">
-      <BackgroundGrid variant="grid" />
+    <div className="min-h-screen text-zinc-900 pb-24 relative overflow-hidden">
+
 
       {/* Hero Section */}
       <section className="pt-12 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -240,7 +239,7 @@ export default function MicrosClient() {
             <span className="font-mono text-zinc-600">4-in-1 & 8-in-1 Pocket Sheets</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-zinc-950 font-sans">
+          <h1 className="archive-heading">
             LastBench Micros
           </h1>
 
@@ -267,7 +266,7 @@ export default function MicrosClient() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Navigation Tabs (Upload vs Curated Packs) */}
         <div className="flex justify-center mb-8">
-          <div className="inline-flex p-1.5 bg-zinc-200/60 rounded-xl border border-zinc-300/50 shadow-inner max-w-full overflow-x-auto">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-zinc-300/50 bg-zinc-200/60 p-1.5 shadow-inner">
             <button
               onClick={() => setActiveTab('upload')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
@@ -333,7 +332,7 @@ export default function MicrosClient() {
                     onClick={() => fileInputRef.current?.click()}
                     className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 ${
                       isDragging
-                        ? 'border-zinc-950 bg-zinc-50'
+                        ? 'border-[#354bc0] bg-indigo-50'
                         : 'border-zinc-300 hover:border-zinc-400 bg-zinc-50/50 hover:bg-zinc-50'
                     }`}
                   >
@@ -354,7 +353,7 @@ export default function MicrosClient() {
                 ) : (
                   <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg bg-zinc-900 text-white flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-[#202d62] text-white flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-white" />
                       </div>
                       <div className="min-w-0">
@@ -401,7 +400,7 @@ export default function MicrosClient() {
                         onClick={() => setSelectedPackId(pack.id)}
                         className={`p-4 rounded-xl border text-left cursor-pointer transition-all ${
                           isSelected
-                            ? 'border-zinc-950 bg-zinc-950 text-white shadow-sm'
+                            ? 'border-[#202d62] bg-[#202d62] text-white shadow-sm'
                             : 'border-zinc-200 hover:border-zinc-300 bg-zinc-50/60 hover:bg-zinc-50 text-zinc-900'
                         }`}
                       >
@@ -464,7 +463,7 @@ export default function MicrosClient() {
                     onClick={() => setLayout('4-in-1')}
                     className={`p-4 rounded-xl border-2 text-left cursor-pointer transition-all ${
                       layout === '4-in-1'
-                        ? 'border-zinc-950 bg-zinc-900 text-white shadow-md'
+                        ? 'border-[#202d62] bg-[#202d62] text-white shadow-md'
                         : 'border-zinc-200 hover:border-zinc-300 bg-zinc-50/50 text-zinc-900'
                     }`}
                   >
@@ -506,7 +505,7 @@ export default function MicrosClient() {
                     onClick={() => setLayout('8-in-1')}
                     className={`p-4 rounded-xl border-2 text-left cursor-pointer transition-all ${
                       layout === '8-in-1'
-                        ? 'border-zinc-950 bg-zinc-900 text-white shadow-md'
+                        ? 'border-[#202d62] bg-[#202d62] text-white shadow-md'
                         : 'border-zinc-200 hover:border-zinc-300 bg-zinc-50/50 text-zinc-900'
                     }`}
                   >
@@ -590,7 +589,7 @@ export default function MicrosClient() {
                       type="checkbox"
                       checked={showCutGuides}
                       onChange={(e) => setShowCutGuides(e.target.checked)}
-                      className="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-950"
+                      className="rounded border-zinc-300 text-zinc-900 focus:ring-[#354bc0]"
                     />
                     <span>Dotted Cut Guides</span>
                   </label>
@@ -600,7 +599,7 @@ export default function MicrosClient() {
                       type="checkbox"
                       checked={showBorders}
                       onChange={(e) => setShowBorders(e.target.checked)}
-                      className="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-950"
+                      className="rounded border-zinc-300 text-zinc-900 focus:ring-[#354bc0]"
                     />
                     <span>Card Outlines</span>
                   </label>
@@ -668,7 +667,7 @@ export default function MicrosClient() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('upload')}
-                  className="w-full py-3 px-4 bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-xs sm:text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer mt-4"
+                  className="archive-primary mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-sm transition-all sm:text-sm"
                 >
                   <span>Need an instant micro? Upload your own PDF</span>
                   <ArrowRight className="w-4 h-4" />
@@ -678,7 +677,7 @@ export default function MicrosClient() {
               /* Live Sheet Preview & Download Action for Uploaded PDF */
               <>
                 {/* Real-time Paper Savings Badge */}
-                <div className="p-4 rounded-2xl bg-zinc-950 text-white shadow-xs">
+                <div className="p-4 rounded-2xl bg-[#202d62] text-white shadow-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -810,7 +809,7 @@ export default function MicrosClient() {
                       type="button"
                       onClick={handleGenerateAndDownload}
                       disabled={isProcessing || totalItemPages === 0}
-                      className="w-full py-3.5 px-4 bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-300 text-white font-medium text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                      className="archive-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-all disabled:cursor-not-allowed disabled:bg-zinc-300"
                     >
                       {isProcessing ? (
                         <>

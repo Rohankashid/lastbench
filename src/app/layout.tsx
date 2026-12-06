@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./archive.css";
 import { AuthProvider } from '@/hooks/useAuth';
 import { AuthModalProvider } from '@/context/AuthModalContext';
 import { BookmarkProvider } from '@/context/BookmarkContext';
@@ -92,14 +93,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 relative">
-          <div 
-            className="fixed inset-0 pointer-events-none z-0 opacity-40"
-            style={{
-              backgroundImage: 'linear-gradient(to right, rgba(0,0,0,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.06) 1px, transparent 1px)',
-              backgroundSize: '24px 24px'
-            }}
-          />
+        <div className="relative flex min-h-screen flex-col bg-canvas text-zinc-950">
           <div className="relative z-10 flex flex-col min-h-screen">
             <Providers>
               <AuthProvider>
@@ -107,7 +101,7 @@ export default function RootLayout({
                   <BookmarkProvider>
                     <ToastProvider>
                       <Navbar />
-                      <main className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+                      <main className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 has-[.library-home]:max-w-none has-[.library-home]:p-0">
                         {children}
                       </main>
                       <GoogleAdSenseController />
