@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMaterial, materialPath, siteOrigin } from '@/lib/materialCatalog';
+import { MaterialViewerClient } from './MaterialViewerClient';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -41,7 +42,22 @@ export default async function Page({ params }: Props) {
     <h1 className="archive-heading [overflow-wrap:anywhere]">{title}</h1>
     <dl className="space-y-2">{facts.map(([label, value]) =>
       <div key={label}><dt className="inline font-semibold">{label} </dt><dd className="inline">{value}</dd></div>)}</dl>
-    {preview && <a className="block underline" href={archive + '?v=' + encodeURIComponent(doc.id)}>Open document viewer</a>}
-    {preview && <a className="block underline" href={preview}>Open original file</a>}
+    {fileUrl ? (
+      <MaterialViewerClient
+        title={title}
+        fileUrl={fileUrl}
+        materialId={doc.id}
+        archivePath={archive}
+        metadata={{
+          subject: doc.subject || undefined,
+          semester: doc.semester ? String(doc.semester) : undefined,
+          university: doc.university || undefined,
+          year: doc.year ? String(doc.year) : undefined,
+          category: doc.category || undefined,
+        }}
+      />
+    ) : (
+      preview && <a className="block underline" href={archive + '?v=' + encodeURIComponent(doc.id)}>Open document viewer</a>
+    )}
   </article>;
 }
